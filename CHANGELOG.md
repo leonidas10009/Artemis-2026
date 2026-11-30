@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Documented the **Fit**, **Fill** and **Stretch** video scale modes, where to
+  find them, and how to get full-screen video without bars or distortion using
+  client-side crop or a matching virtual display.
+- Added the Spanish labels for **Video Scale Mode**, **Fit**, **Fill** and
+  **Stretch** so the setting is discoverable in the Spanish UI.
+
 ## Artemis 2026 1.0.3 - 2026-11-21
 
 UI update for application cards and Apollo branding.

@@ -132,6 +132,52 @@ Consulta [`CHANGELOG.md`](CHANGELOG.md) para el detalle.
 - **Apollo 2026** recomendado para pantalla virtual, portapapeles y comandos de energía:
   <https://github.com/leonidas10009/Apollo_2026>.
 
+## Vídeo a pantalla completa: Fit, Fill y Stretch
+
+La opción está en **Ajustes (⚙) → Vídeo → Modo de escala de vídeo**
+(`Video Scale Mode`). La categoría **Vídeo** aparece plegada y muestra solo las
+tres primeras opciones hasta que la expandes; el modo de escala está más abajo.
+
+| Modo | Qué hace | Barras | Deformación | Pierde contenido |
+|---|---|---|---|---|
+| **Ajustar (Fit)** | Respeta la proporción del stream | Sí | No | No |
+| **Rellenar (Fill)** | Escala respetando proporción y recorta el sobrante | No | No | Sí, los bordes |
+| **Estirar (Stretch)** | Escala X e Y por separado hasta llenar | No | **Sí** | No |
+
+### Pantalla completa sin barras y sin deformación
+
+No se puede conseguir con un stretch no uniforme. Hay dos caminos correctos:
+
+1. **Rellenar (Fill) en el cliente.** Es el “crop” local: llena la pantalla sin
+   deformar, pero recorta los bordes. No requiere cambios en el servidor.
+2. **Viewport + display virtual con la misma proporción.** El cliente pide una
+   resolución con la proporción del móvil (por ejemplo `2400x1080`) y Apollo
+   crea un display virtual con ese mismo modo. Así el juego/escritorio se
+   renderiza directamente en esa proporción: sin barras, sin recorte y sin
+   deformación. Requiere activar **Use virtual display** en Artemis, que
+   SudoVDA pueda crear el modo y que el juego/emulador soporte esa proporción.
+
+El servidor Apollo codifica al viewport solicitado, pero **preserva la
+proporción de la captura y añade barras negras** si el monitor no coincide. Por
+eso un `Stretch` del cliente también estira esas barras. Si el host sigue en un
+monitor 16:9, usa **Fill** o configura el display virtual 20:9.
+
+### Si no aparece la opción
+
+- Expande la categoría **Vídeo**; por defecto solo muestra tres filas.
+- En versiones anteriores a esta traducción, el título puede aparecer en inglés
+  como **Video Scale Mode**.
+- La opción es global, no está en el menú dentro de la partida.
+- El antiguo ajuste **Ajustar vídeo a pantalla completa** se migra
+  automáticamente a **Estirar (Stretch)**.
+
+### Implementación
+
+- `app/src/main/res/xml/preferences.xml`: preferencia `list_video_scale_mode`.
+- `PreferenceConfiguration.java`: enum `ScaleMode` y migración del ajuste antiguo.
+- `Game.java`: aplica el modo y permite layout bajo el notch en `Stretch`.
+- `StreamContainer.java`: mide el surface y aplica `Fit`/`Fill`.
+
 ## Compilación
 
 Requisitos:

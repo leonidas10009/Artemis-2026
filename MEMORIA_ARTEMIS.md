@@ -308,6 +308,55 @@ Cambios de Moonlight v12.2 incorporados:
 - `setProducerThrottlingEnabled(false)` en Android 16+.
 - Ajustes de constraints H.264 desactivados en Oreo+.
 
+#### 3.8.1 Modos de escala de vídeo y pantalla completa
+
+El cliente expone tres modos en **Ajustes → Vídeo → Modo de escala de vídeo**
+(`list_video_scale_mode`):
+
+| Valor | Enum | Comportamiento |
+|---|---|---|
+| `fit` | `ScaleMode.FIT` | Escala uniforme con barras; no deforma. Es el valor por defecto. |
+| `fill` | `ScaleMode.FILL` | Escala uniforme y recorta el sobrante (center-crop); no deforma, pierde bordes. |
+| `stretch` | `ScaleMode.STRETCH` | Escala X e Y de forma independiente; llena la pantalla pero deforma. |
+
+Archivos implicados:
+
+- `app/src/main/res/xml/preferences.xml`: `ListPreference` `list_video_scale_mode`.
+  La categoría **Vídeo** usa `initialExpandedChildrenCount="3"`, por lo que el
+  ajuste queda oculto hasta expandir la categoría.
+- `PreferenceConfiguration.java`: enum `ScaleMode`, lectura de la preferencia y
+  migración del antiguo `checkbox_stretch_video` a `stretch`.
+- `Game.java`: aplica el modo al `StreamContainer`; en `STRETCH` permite layout
+  bajo notch/cutout y fuerza el modo en pantallas externas y render 3D.
+- `StreamContainer.java`: `desiredAspectRatio` y `fillDisplay` deciden el tamaño
+  medido del surface. `FILL` sobredimensiona y el padre recorta; `FIT` deja
+  barras; `STRETCH` no fija aspect ratio y el surface ocupa el contenedor.
+- `NvHTTP.java`: envía `mode=ANCHOxALTOxFPS` y `scaleFactor`; la resolución de
+  viewport se negocia con el host.
+
+Interacción con Apollo:
+
+- Apollo usa `clientViewportWd/Ht` como resolución de encode (`src/rtsp.cpp`) y
+  `max_stream_resolution` como límite (`src/config.cpp`).
+- La captura se escala preservando la proporción y se rellena con negro si el
+  display no coincide (`src/video.cpp`, `src/platform/windows/display_vram.cpp`).
+- `Stretch` en el cliente también estira ese padding; no elimina las barras del
+  stream.
+- Para pantalla completa real sin barras ni deformación:
+  1. `Fill` en el cliente (crop local), o
+  2. viewport con la proporción del móvil + display virtual del host con ese
+     mismo modo (`Use virtual display`, SudoVDA y `mode`/`clientViewport`
+     coherentes).
+- Si el juego/emulador renderiza internamente 16:9, el display virtual no evita
+  sus propias barras; es una limitación de la aplicación, no del cliente.
+
+Recomendación:
+
+- **Fit** para vídeo/películas donde no se quiera perder imagen.
+- **Fill** para juegos y escritorio cuando se prefiera llenar sin deformar.
+- **Stretch** solo si la deformación es aceptable.
+- **Display virtual 20:9** cuando se quiera contenido nativo a pantalla completa.
+
 ### 3.9 Audio
 
 `AndroidAudioRenderer.java`:

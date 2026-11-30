@@ -79,6 +79,11 @@
     <string name="title_seekbar_bitrate">Seleccionar bitrate de vídeo</string>
     <string name="summary_seekbar_bitrate">Usa bitrate bajo para reducir "parpadeo". Incrementa el bitrate para mayor calidad de imagen.</string>
     <string name="title_checkbox_stretch_video">Ajustar vídeo a pantalla completa</string>
+    <string name="title_video_scale_mode">Modo de escala de vídeo</string>
+    <string name="summary_video_scale_mode">Elige entre Ajustar (barras), Rellenar (recorta) y Estirar (deforma).</string>
+    <string name="video_scale_mode_fit">Ajustar</string>
+    <string name="video_scale_mode_fill">Rellenar</string>
+    <string name="video_scale_mode_stretch">Estirar</string>
     <string name="title_checkbox_disable_warnings">Desactivar mensajes de advertencia</string>
     <string name="summary_checkbox_disable_warnings">Desactivar mensajes de advertencia en pantalla durante la transmisión</string>
     <string name="category_audio_settings">Ajustes del audio</string>
