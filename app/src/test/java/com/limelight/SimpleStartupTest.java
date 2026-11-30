@@ -53,21 +53,17 @@ public class SimpleStartupTest {
 
     @Test
     public void testApplicationOnCreate() {
-        // Test application onCreate which initializes ProfilesManager
-        // After the fix, this should no longer crash
-        try {
-            ArtemisApplication app = new ArtemisApplication();
-            app.onCreate();
+        // Test application onCreate which initializes ProfilesManager.
+        // Robolectric instantiates the Application declared in the manifest and
+        // attaches its base context, so this is a realistic startup path.
+        ArtemisApplication app = (ArtemisApplication) ApplicationProvider.getApplicationContext();
+        assertNotNull("Application should be created", app);
 
-            // Should now work without crashing
-            ProfilesManager manager = ProfilesManager.getInstance();
-            assertNotNull("ProfilesManager should be initialized", manager);
-            assertNotNull("Profiles list should be initialized", manager.getProfiles());
+        ProfilesManager manager = ProfilesManager.getInstance();
+        assertNotNull("ProfilesManager should be initialized", manager);
+        assertNotNull("Profiles list should be initialized", manager.getProfiles());
 
-            LimeLog.info("SUCCESS: Application startup no longer crashes!");
-        } catch (Exception e) {
-            fail("Application onCreate should not crash after fix: " + e.getMessage());
-        }
+        LimeLog.info("SUCCESS: Application startup completed without crashing");
     }
 
     @Test

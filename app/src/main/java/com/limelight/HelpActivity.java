@@ -2,8 +2,10 @@ package com.limelight;
 
 import android.app.Activity;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.window.OnBackInvokedCallback;
@@ -54,6 +56,16 @@ public class HelpActivity extends AppCompatActivity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !isAllowedDocumentationUrl(url);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !isAllowedDocumentationUrl(request.getUrl().toString());
+            }
+
+            @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 if (loadingDialog == null) {
                     loadingDialog = SpinnerDialog.displayDialog(HelpActivity.this,
@@ -75,7 +87,20 @@ public class HelpActivity extends AppCompatActivity {
             }
         });
 
-        webView.loadUrl(getIntent().getData().toString());
+        Uri initialUri = getIntent().getData();
+        if (initialUri == null) {
+            finish();
+            return;
+        }
+        webView.loadUrl(initialUri.toString());
+    }
+
+    private static boolean isAllowedDocumentationUrl(String url) {
+        if (url == null) {
+            return false;
+        }
+        Uri uri = Uri.parse(url);
+        return "https".equalsIgnoreCase(uri.getScheme());
     }
 
     private void refreshBackDispatchState() {

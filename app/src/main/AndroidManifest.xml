@@ -10,6 +10,11 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
+    <!-- Android 16.1+ native keyboard capture. This is a normal permission and is
+         not one of the sensitive permissions used by Play Protect. Keep it declared
+         so the API 36.1 capture path in Game does not throw SecurityException. -->
+    <uses-permission android:name="android.permission.CAPTURE_KEYBOARD" />
+
     <!-- LiteRT GPU API declares targetSdkVersion < 4, so the manifest merger
          implies legacy sensitive permissions. The app does not need them. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
@@ -60,7 +65,7 @@
         android:banner="@drawable/atv_banner"
         android:icon="@mipmap/ic_launcher"
         android:installLocation="auto"
-        android:gwpAsanMode="always"
+        android:gwpAsanMode="never"
         android:localeConfig="@xml/locales_config"
         android:enableOnBackInvokedCallback="false"
         android:theme="@style/AppTheme"
@@ -174,7 +179,7 @@
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection"
-            android:label="Streaming Settings"
+            android:label="@string/title_streaming_settings"
             android:theme="@style/SettingsTheme"
             >
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
@@ -187,7 +192,7 @@
             android:windowSoftInputMode="stateVisible"
             android:enableOnBackInvokedCallback="true"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection"
-            android:label="Add Computer Manually">
+            android:label="@string/title_add_computer_manually">
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
             <meta-data android:name="WindowManagerPreference:FreeformWindowOrientation" android:value="landscape" />
 

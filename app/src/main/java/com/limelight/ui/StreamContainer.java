@@ -13,6 +13,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.FrameLayout;
 
+import com.limelight.BuildConfig;
 import com.limelight.Game;
 import com.limelight.LimeLog;
 import com.limelight.preferences.PreferenceConfiguration;
@@ -70,6 +71,12 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         this.game = game;
         this.prefConfig = prefConfig;
         this.renderMode = mapIntToStreamMode(prefConfig.renderMode);
+
+        if (!BuildConfig.ENABLE_AI_3D && this.renderMode != StreamMode.MODE_2D) {
+            LimeLog.warning("3D render mode requested but this build has no 3D stack; using 2D");
+            this.renderMode = StreamMode.MODE_2D;
+            prefConfig.renderMode = 0;
+        }
 
         Stereo3DRenderer.isMovieMode = renderMode == StreamMode.MODE_AI_3D_MOVIE;
 

@@ -1,9 +1,11 @@
 # MEMORIA ARTEMIS 2026
 
 > Documento permanente de trabajo para el cliente **Artemis** de Apollo 2026.
-> Última actualización: **2026-11-21**.
+> Última actualización: **2026-11-30**.
 > Ruta del cliente: `E:\ProyectoProgramacion\apolo_V2026\artemis_V2026\Artemis\moonlight-android-moonlight-noir`
-> Versión desplegada: **Artemis 2026 1.0.3 (versionCode 4)**, base **Artemis 20.2.7 / Moonlight v12.2**.
+> Versión desplegada: **Artemis 2026 1.0.4 (versionCode 5)**, base **Artemis 20.2.7 / Moonlight v12.2**.
+> **ABIs soportadas:** solo ARM (`arm64-v8a`, `armeabi-v7a`). El APK universal
+> contiene únicamente esas dos; x86/x86_64 no se compilan ni se publican.
 >
 > Este documento sustituye notas sueltas: aquí queda el estado actual, la arquitectura,
 > las decisiones de la fusión, los comandos de compilación, el diagnóstico de mandos y
@@ -20,9 +22,13 @@
 - **Núcleo `moonlight-common-c`:** fork de ClassicOldSong `c999436858471dfefa7617af3b7dc03ec1644ce4` fusionado con upstream `874ac9548f1bd6f095ef2b435c42cdde460e7821` (v12.2). Merge local de referencia: `cb182ee904c378f99b01ce25c1bc1a82f49d6751`.
 - **Resultado:** APK release y debug generados y **firmados**; el release usa la keystore de Artemis 2026 y el debug la clave de Android Studio.
 - **Copia automática:** cada compilación de `nonRoot_game` actualiza en
-  `E:\ProyectoProgramacion\apolo_V2026\artemis_V2026\Release` `artemis.apk` (release
-  arm64 firmado) y `artemis-debug.apk` (debug arm64 firmado). Los assets versionados
-  de cada release y `LEEME_APK.txt` se preparan aparte al publicar (ver 6.5).
+  `E:\ProyectoProgramacion\apolo_V2026\artemis_V2026\Release` las variantes
+  ARM versionadas (`Artemis-<version>-{arm64-v8a,armeabi-v7a,universal}.apk`).
+  Los APKs de depuración se exportan a `artemis_V2026\Debug`, fuera de la
+  carpeta publicable. `Release` no contiene alias duplicados ni APKs debug; los
+  x86/x86_64 históricos están en `artemis_V2026\obsoleto-x86`. Con `-Plite` se
+  usa el prefijo `-lite-`. Los assets de cada release y `LEEME_APK.txt` se
+  preparan aparte al publicar (ver 6.5).
 - **Play Protect:** resuelto en **1.0.2**. El bloqueo lo disparaba el servicio de
   accesibilidad `KeyboardAccessibilityService`, no la firma ni los permisos de LiteRT.
   Ver 13.15 y 13.16.
@@ -37,8 +43,8 @@
 | Elemento | Valor |
 |---|---|
 | Producto | Artemis (cliente Android de Apollo/Sunshine) |
-| Versión Artemis actual | **1.0.2** |
-| versionCode | **3** |
+| Versión Artemis actual | **1.0.4** |
+| versionCode | **5** |
 | Base Artemis | **20.2.7** |
 | Base Moonlight | **v12.2** (`b48494c`) |
 | Paquete release | `com.leonidas10009.artemis2026` |
@@ -119,7 +125,7 @@ moonlight-android-moonlight-noir/
 - `nonRoot_game`: build normal, `com.limelight`, `PRODUCT_FLAVOR=nonRoot`.
 - `app/src/game/AndroidManifest.xml`: manifiesto de app de juego para el flavor de juego.
 - `app/src/nonRoot_game/AndroidManifest.xml`: label `@string/app_label` y `isGame=true`.
-- `splits.abi`: genera APK por ABI (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) en lugar de un APK universal.
+- `splits.abi`: genera APK por ABI ARM (`arm64-v8a`, `armeabi-v7a`) **y universal ARM** en la misma compilación. `ndk.abiFilters` limita también las librerías nativas de OpenCV/LiteRT, de modo que el universal no incluye x86/x86_64.
 
 ### 2.2 Núcleo vendorizado
 
@@ -668,6 +674,9 @@ Al terminar, los APK se copian automáticamente a
 
 ### 6.4 APKs
 
+> **Nota:** las tablas de 6.4 y 6.5 son históricas (compilaciones 1.0.0/1.0.2).
+> Los artefactos vigentes son los de **1.0.4** documentados en **13.17**.
+
 Ruta base:
 
 ```
@@ -701,11 +710,18 @@ Debug (firmado con clave debug de Android):
 > correspondiente a la compilación **1.0.0** del **2026-11-20**, con package
 > `com.leonidas10009.artemis2026`, APKs firmados, Fase 1 de interfaz, UI-05,
 > UI-07, optimización tablet, icono Artemis 2026 y energía remota (Fase 3B).
-> La exportación automática solo actualiza `artemis.apk` y `artemis-debug.apk`
-> (arm64-v8a); los assets versionados de cada release se copian aparte y el resto
-> de ABI queda en `app/build/outputs/apk/` para quien lo necesite.
+> La exportación actual (1.0.4 ARM-only) copia las dos ABI ARM y el universal
+> ARM; las filas x86/x86_64 de estas tablas son históricas de 1.0.0.
 
 ### 6.5 Salida automática a `artemis_V2026\Release`
+
+> **Actualizado 2026-11-30 (release ARM-only):** la exportación copia a
+> `Release` las tres variantes ARM versionadas (`arm64-v8a`, `armeabi-v7a` y
+> `universal`). Los APKs debug se exportan a `Debug`, fuera de `Release`.
+> Con `-Plite` se usa el prefijo `-lite-`. x86/x86_64 ya no se compilan ni se
+> exportan; los APKs antiguos se conservan en `obsoleto-x86/`. No hay alias
+> duplicados (`artemis.apk` / `artemis-lite.apk` se retiraron). Las tablas
+> siguientes son históricas; ver 13.17.
 
 Cada compilación de `nonRoot_game` deja los APK exportados en:
 
@@ -717,14 +733,15 @@ Nombres:
 
 | Archivo exportado | Origen | Tamaño | SHA-256 | Firma | Uso |
 |---|---|---:|---|---|---|
-| `artemis.apk` | `release/...-arm64-v8a-...apk` | 40.472.186 B | `D32CBFBA09195CA2C5074A88B8C037D6FCB519BEB8DB674862246F6EFB1D0827` | Firmado con clave release | Publicar |
-| `artemis-debug.apk` | `debug/...-arm64-v8a-...apk` | 43.508.923 B | `4B2E28587740C8DB08ED8B833DDE0F7F8959C209B7C514DAFC49A557E78B4E9C` | Firmado con clave debug | **Pruebas en dispositivo** |
+| `Release/Artemis-1.0.4-universal.apk` | `release/...-universal-...apk` | 50.631.200 B | `E30CAAA860C6AC844C948AA0D6F9AD9EE123371C2772CC2E184ED8DD841F0B45` | Firmado con clave release | Publicar (recomendado) |
+| `Release/Artemis-1.0.4-arm64-v8a.apk` | `release/...-arm64-v8a-...apk` | 38.576.521 B | `F4C22937BE3A477AA990A5460DBA8429B2AF7C42504DDA86C152026D239727DD` | Firmado con clave release | Publicar |
+| `Release/Artemis-1.0.4-armeabi-v7a.apk` | `release/...-armeabi-v7a-...apk` | 35.778.683 B | `13F9799D473FF1B3AD5C20894B843B8A5770BF1B5DEEB19A31A1D16898D3DA86` | Firmado con clave release | Publicar |
+| `Debug/Artemis-1.0.4-universal-debug.apk` | `debug/...-universal-...apk` | 62.632.156 B | `E6FFF354FCD11EDC05949C9EFCB5822BF0B0EE9E78ED582D406D4ABC6A2565BD` | Firmado con clave debug | **Solo pruebas** |
 | `LEEME_APK.txt` | — | — | — | — | Explica cuál usar |
 
-Las demás ABI (`armeabi-v7a`, `x86`, `x86_64`) **no se exportan
-automáticamente** a `Release` para evitar duplicados y confusión. Los assets
-versionados de una release (`Artemis-1.0.2-*.apk`) se copian a mano desde
-`app/build/outputs/apk/nonRoot_game/` al prepararla.
+Las variantes lite usan el prefijo `-lite-`. `Release` solo contiene APKs
+publicables (sin alias duplicados); los debug van a `Debug`. x86/x86_64 **no se
+compilan**; los APKs históricos se movieron a `obsoleto-x86/` y no se publican.
 
 Se implementó en `app/build.gradle` con dos tareas `Copy`:
 
@@ -739,10 +756,11 @@ Y se engancharon con `finalizedBy` a:
 Así se ejecutan **cada vez** que se compila la variante, también desde Android Studio
 (Build → Make Project / Run) si la tarea de ensamblado se ejecuta.
 
-> `artemis.apk` es el APK release de `arm64-v8a` y se firma con la keystore de
-> Artemis 2026 cuando existe `keystore.properties`. Para pruebas rápidas se puede
-> usar `artemis-debug.apk`, firmado con la clave debug. Los APKs 1.0.1 se
-> conservan en `Release\old-1.0.1` solo como histórico.
+> `Artemis-<version>-universal.apk` es el APK release **universal ARM**
+> (arm64-v8a + armeabi-v7a) y se firma con la keystore de Artemis 2026 cuando
+> existe `keystore.properties`. Para pruebas rápidas se usa
+> `Debug\Artemis-<version>-universal-debug.apk`, firmado con la clave debug.
+> Los APKs 1.0.1 se conservan en `Release\old-1.0.1` solo como histórico.
 
 
 ---
@@ -983,7 +1001,8 @@ logs temporales en `createControllerContext()` y `handleAxisSet()`.
 | 1.0.0 | 1 | Artemis `20.2.7` + Moonlight **v12.2** | Primera release pública: package propio, APKs firmados, TV, UI y energía |
 | 1.0.1 | 2 | Artemis `20.2.7` + Moonlight **v12.2** | Elimina permisos heredados de LiteRT y `CAPTURE_KEYBOARD`; insuficiente porque conserva accesibilidad |
 | **1.0.2** | **3** | Artemis `20.2.7` + Moonlight **v12.2** | Elimina el servicio de accesibilidad: corrección real del bloqueo de Play Protect |
-| — | — | — | Próxima: mantener la línea 1.0.x con cambios compatibles |
+| 1.0.3 | 4 | Artemis `20.2.7` + Moonlight **v12.2** | Tarjetas de apps, textos Apollo y escala de vídeo |
+| **1.0.4** | **5** | Artemis `20.2.7` + Moonlight **v12.2** | Correcciones estructurales: fusión de ejes, `CAPTURE_KEYBOARD`, backup de identidad, provider, preferencias y release fail-safe |
 
 ---
 
@@ -1649,11 +1668,86 @@ en la página de Play Protect para desarrolladores.
 
 ---
 
+## 13.17 Revisión estructural y correcciones 1.0.4 (2026-11-30)
+
+**Estado: implementado; 71 tests, 0 fallos; lint 0 errores.**
+
+Correcciones aplicadas:
+
+| ID | Corrección | Archivos |
+|---|---|---|
+| F-01 | `CAPTURE_KEYBOARD` restaurado y comprobación defensiva antes de `setKeyboardCaptureEnabled` | `AndroidManifest.xml`, `Game.java` |
+| F-02 | Fusión de ejes/gatillos sin OR bit a bit; gatillos comparados como unsigned | `ControllerAxisFusion.java`, `ControllerHandler.java`, `ControllerAxisFusionTest.java` |
+| F-03 | Identidad del cliente en `getNoBackupFilesDir()` con migración; backup excluye clave, certificado, UID y base de hosts | `AndroidCryptoProvider.java`, `IdentityManager.java`, `backup_rules*.xml`, tests |
+| F-09 | Parseo seguro de render/mouse/FPS; valores inválidos usan defaults | `PreferenceConfiguration.java`, `PreferenceConfigurationParsingTest.java` |
+| F-10 | Eliminada la reflexión sobre `forceTightThresholds` | `Game.java` |
+| F-08 | `PosterContentProvider` valida UUID, app ID y ruta canónica | `PosterContentProvider.java`, `PosterContentProviderTest.java` |
+| F-11 | Keepalive de “Prevent Packet Loss” de 20 ms a 5 s | `Game.java` |
+| F-12 | Exportación solo tras ensamblado correcto, con keystore presente y verificación ARM-only | `app/build.gradle`, `tools/verify_release.py` |
+| F-04 | Empaquetado completa (3D) por defecto + lite opcional; dos ABI ARM y universal ARM en la misma pasada | `app/build.gradle`, `src/with3d`, `src/no3d` |
+| F-14 | `shrinkResources`, debug sin minificar, GWP-ASan desactivado | `app/build.gradle`, `AndroidManifest.xml` |
+| F-05 | CI de GitHub Actions con lint, tests y builds completa/lite | `.github/workflows/android.yml` |
+| F-16 | i18n: es/ru/zh-rCN/zh-rTW al 100 %; solo se empaquetan idiomas completos | `values-*`, `arrays.xml`, `locales_config.xml`, `tools/check_translations.py` |
+| — | Test de arranque, navegación de perfiles e inflado corregidos | tests de `com.limelight` |
+
+Verificación:
+
+```text
+:app:testNonRoot_gameDebugUnitTest              -> 71 tests, 0 failures (completa)
+:app:testNonRoot_gameDebugUnitTest -Plite       -> 71 tests, 0 failures (lite)
+:app:lintNonRoot_gameRelease                    -> 0 errors, 342 warnings
+:app:assembleNonRoot_gameRelease                -> BUILD SUCCESSFUL (completa)
+:app:assembleNonRoot_gameRelease -Plite         -> BUILD SUCCESSFUL (lite)
+apksigner verify                                -> CN=Artemis 2026
+python tools/check_translations.py              -> 0 (es/ru/zh-rCN/zh-rTW al 100 %)
+```
+
+Assets 1.0.4 (firmados):
+
+La compilación **por defecto es la app completa con 3D** y genera por ABI ARM +
+universal ARM. `Release/Artemis-1.0.4-universal.apk` es el universal completo
+ARM. `-Plite` genera la variante sin 3D con prefijo `-lite-`. Tabla completa en
+`README.md` y `Release/LEEME_APK.txt`; resumen:
+
+| Variante | Archivo | Tamaño | SHA-256 |
+|---|---|---:|---|
+| Completa universal ARM | `Release/Artemis-1.0.4-universal.apk` | 50.631.200 B | `E30CAAA860C6AC844C948AA0D6F9AD9EE123371C2772CC2E184ED8DD841F0B45` |
+| Completa arm64 | `Release/Artemis-1.0.4-arm64-v8a.apk` | 38.576.521 B | `F4C22937BE3A477AA990A5460DBA8429B2AF7C42504DDA86C152026D239727DD` |
+| Completa armv7 | `Release/Artemis-1.0.4-armeabi-v7a.apk` | 35.778.683 B | `13F9799D473FF1B3AD5C20894B843B8A5770BF1B5DEEB19A31A1D16898D3DA86` |
+| Lite universal ARM | `Release/Artemis-1.0.4-lite-universal.apk` | 9.680.724 B | `F84F923DCB5CFFC3A18189C8BE57E4A111BFE2751A0A6F235FCDE4BF8A071A16` |
+| Lite arm64 | `Release/Artemis-1.0.4-lite-arm64-v8a.apk` | 8.083.752 B | `8E1EF62AC692404EE27C93B0F84BE1385CE56F5D013B20CF4A4C47AF91BAE55E` |
+| Lite armv7 | `Release/Artemis-1.0.4-lite-armeabi-v7a.apk` | 7.359.604 B | `31F85E7DC7FCC7C5F18995651429E463E1AA50F7C21EAEA400CF74BA59F29755` |
+| Debug completo universal ARM | `Debug/Artemis-1.0.4-universal-debug.apk` | 62.632.156 B | `E6FFF354FCD11EDC05949C9EFCB5822BF0B0EE9E78ED582D406D4ABC6A2565BD` |
+| Debug lite universal ARM | `Debug/Artemis-1.0.4-lite-universal-debug.apk` | 20.232.995 B | `6719629D03D83F3FCF22E35B73CEAF39A467CE1D9DEFA85C88AA687F785F5C7F` |
+
+`Release` contiene las seis variantes publicables ARM, sin alias duplicados.
+Los debug viven en `Debug`, fuera de la carpeta publicable. No se generan
+x86/x86_64; los antiguos están en `obsoleto-x86/`.
+`tools/verify_release.py` valida las ABIs de `Release` y regenera
+`Release/SHA256SUMS.txt`.
+
+Notas:
+
+- Los tests de regresión nuevos cubren fusión de ejes, migración de identidad,
+  almacenamiento sin backup, validación del provider y parseo de preferencias.
+- La variante **lite opcional** (`-Plite`) no contiene MiDaS/OpenCV/LiteRT; la
+  compilación por defecto sí incluye el motor 3D. En lite, la preferencia de render
+  3D aparece deshabilitada.
+- Pendiente de packaging: sustituir OpenCV por una implementación mínima o un
+  build reducido para bajar todavía más el APK completo.
+- **Idiomas:** la app empaqueta solo `en`, `es`, `ru`, `zh-rCN` y `zh-rTW`, todos
+  al 100 % (717 claves). Las traducciones parciales siguen en el árbol de fuentes,
+  pero `resourceConfigurations` las excluye del APK; un locale no empaquetado cae
+  a inglés sin mezclar idiomas. `tools/check_translations.py` valida claves,
+  placeholders, selector y `locales_config.xml`, y CI lo ejecuta.
+- La copia de `MEMORIA_ARTEMIS.md` situada fuera del repositorio puede estar
+  desactualizada; la fuente de verdad es la del repositorio.
+
 ## 14. Pendientes
 
 - [x] Actualizar la traducción española del resumen de deadzone.
 - [x] Fase 1 de interfaz: tokens, toolbar, tarjetas, búsqueda, bottom sheet y ajustes de insets.
-- [x] Copia automática de APK a `artemis_V2026\Release` (solo `artemis.apk` y `artemis-debug.apk`).
+- [x] Copia automática de APKs ARM versionados a `artemis_V2026\Release` y debug a `artemis_V2026\Debug`.
 - [x] Limpieza de APK antiguos y variantes ABI no usadas.
 - [x] Incluir esta memoria en el repositorio.
 - [x] UI-05: acciones de apps en bottom sheet.
@@ -1662,7 +1756,7 @@ en la página de Play Protect para desarrolladores.
 - [x] UI-22: diseño responsive móvil/tablet con `sw600dp`.
 - [x] Icono Artemis 2026 con fondo original.
 - [x] Package propio `com.leonidas10009.artemis2026` y versión 1.0.0.
-- [x] APKs firmados arm64/armv7/x86_64 y soporte Android TV.
+- [x] APKs firmados arm64/armv7 (ARM-only) y soporte Android TV.
 - [x] README y CHANGELOG revisados para la release.
 - [ ] Fase 2: UI-12, UI-09, UI-11 (duplicar/exportar) y UI-10 (ver 13.7).
 - [x] UI-21 Fase 3B: endpoint autenticado de energía + botones en la lista de PCs.
@@ -1674,12 +1768,17 @@ en la página de Play Protect para desarrolladores.
 - [ ] Probar en dispositivo/tablet/TV físico.
 - [ ] Implementar `MotionRange.getFlat()` como deadzone mínima de sticks.
 - [ ] Evaluar auto-centrado al conectar.
-- [ ] Corregir el `|=` de fusión de ejes/gatillos.
+- [x] Corregir el `|=` de fusión de ejes/gatillos.
 - [ ] Añadir logs de ejes elegidos y valores en reposo.
 - [ ] Probar Virtual HID con `xseries`/`ds5`.
 - [ ] Probar el mando Xbox en los juegos/frontends afectados y documentar resultados.
 - [x] Firmar el release con la keystore definitiva.
-- [x] Verificar que `Release\artemis.apk` se actualiza en cada compilación.
+- [x] Verificar que `Release\Artemis-<version>-universal.apk` se actualiza en cada compilación.
+- [x] Separar la pila 3D en un APK opcional (lite y `-3d-`).
+- [x] CI de GitHub Actions para lint, tests y builds completa/lite.
+- [ ] Refactor incremental de `Game`, `ControllerHandler` y `MediaCodecDecoderRenderer`.
+- [ ] Traducción completa al español (409 claves pendientes).
+- [ ] Verificación de dependencias y checksums de binarios precompilados.
 - [ ] Probar el APK release firmado en tablet/TV ARM físico.
 - [x] Crear tag/release `v1.0.0` en GitHub y subir los APKs.
 - [x] Release `v1.0.1`: eliminar permisos heredados de LiteRT y `CAPTURE_KEYBOARD` (insuficiente: faltaba retirar el servicio de accesibilidad).

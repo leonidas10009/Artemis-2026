@@ -3,8 +3,24 @@
   <!-- Don't sync preferences because it often contains device-specific data -->
   <cloud-backup disableIfNoEncryptionCapabilities="true">
     <exclude domain="sharedpref" path="."/>
+
+    <!-- The client private key is a credential and must never leave the device. -->
+    <exclude domain="file" path="client.key"/>
+    <exclude domain="file" path="client.crt"/>
+
+    <!-- Legacy location of the client identifier (pre-1.0.4 installs). -->
+    <exclude domain="file" path="uniqueid"/>
+
+    <!-- Host certificates and pairing state are device-specific credentials. -->
+    <exclude domain="database" path="."/>
   </cloud-backup>
   <device-transfer>
     <exclude domain="sharedpref" path="."/>
+
+    <!-- Do not transfer the client private key or pairing database. -->
+    <exclude domain="file" path="client.key"/>
+    <exclude domain="file" path="client.crt"/>
+    <exclude domain="file" path="uniqueid"/>
+    <exclude domain="database" path="."/>
   </device-transfer>
 </data-extraction-rules>

@@ -3,6 +3,7 @@ package com.limelight;
 import android.content.ContentProvider;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.UriMatcher;
 import android.database.Cursor;
 import android.net.Uri;
@@ -12,7 +13,9 @@ import com.limelight.grid.assets.DiskAssetLoader;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.List;
+import java.util.regex.Pattern;
 
 public class PosterContentProvider extends ContentProvider {
 
@@ -23,23 +26,27 @@ public class PosterContentProvider extends ContentProvider {
     public static final int COMPUTER_UUID_PATH_INDEX = 1;
     private DiskAssetLoader mDiskAssetLoader;
 
+    // The provider is exported so Android TV can read channel artwork. Accept
+    // only the canonical /boxart/{uuid}/{appId} shape and validate both parts.
+    private static final Pattern UUID_PATTERN = Pattern.compile(
+            "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
+    private static final long MAX_POSTER_SIZE = 5 * 1024 * 1024;
+
     private static final UriMatcher sUriMatcher;
     private static final String BOXART_PATH = "boxart";
     private static final int BOXART_URI_ID = 1;
 
     static {
         sUriMatcher = new UriMatcher(UriMatcher.NO_MATCH);
-        sUriMatcher.addURI(AUTHORITY, BOXART_PATH, BOXART_URI_ID);
+        sUriMatcher.addURI(AUTHORITY, BOXART_PATH + "/*/*", BOXART_URI_ID);
     }
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
-        int match = sUriMatcher.match(uri);
-        if (match == BOXART_URI_ID) {
-            return openBoxArtFile(uri, mode);
+        if (sUriMatcher.match(uri) != BOXART_URI_ID) {
+            throw new FileNotFoundException("Unsupported URI: " + uri);
         }
         return openBoxArtFile(uri, mode);
-
     }
 
     public ParcelFileDescriptor openBoxArtFile(Uri uri, String mode) throws FileNotFoundException {
@@ -49,15 +56,51 @@ public class PosterContentProvider extends ContentProvider {
 
         List<String> segments = uri.getPathSegments();
         if (segments.size() != 3) {
-            throw new FileNotFoundException();
+            throw new FileNotFoundException("Invalid poster URI");
         }
-        String appId = segments.get(APP_ID_PATH_INDEX);
+
         String uuid = segments.get(COMPUTER_UUID_PATH_INDEX);
-        File file = mDiskAssetLoader.getFile(uuid, Integer.parseInt(appId));
-        if (file.exists()) {
-            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
+        String appIdString = segments.get(APP_ID_PATH_INDEX);
+
+        if (!UUID_PATTERN.matcher(uuid).matches()) {
+            throw new FileNotFoundException("Invalid computer UUID");
         }
-        throw new FileNotFoundException();
+
+        final int appId;
+        try {
+            appId = Integer.parseInt(appIdString);
+        } catch (NumberFormatException e) {
+            throw new FileNotFoundException("Invalid app ID");
+        }
+        if (appId < 0) {
+            throw new FileNotFoundException("Invalid app ID");
+        }
+
+        Context context = getContext();
+        if (context == null) {
+            throw new FileNotFoundException("Provider is not attached");
+        }
+
+        File file = mDiskAssetLoader.getFile(uuid, appId);
+
+        // Defensively enforce that the resolved file is inside the boxart cache
+        // directory, even if the loader or the UUID validation changes later.
+        try {
+            File boxartDir = new File(context.getCacheDir(), BOXART_PATH);
+            String canonicalBase = boxartDir.getCanonicalPath() + File.separator;
+            String canonicalFile = file.getCanonicalPath();
+            if (!canonicalFile.startsWith(canonicalBase)) {
+                throw new FileNotFoundException("Poster path escapes the cache directory");
+            }
+        } catch (IOException e) {
+            throw new FileNotFoundException("Unable to resolve poster path");
+        }
+
+        if (!file.isFile() || file.length() > MAX_POSTER_SIZE) {
+            throw new FileNotFoundException("Poster not found");
+        }
+
+        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     @Override
@@ -67,7 +110,10 @@ public class PosterContentProvider extends ContentProvider {
 
     @Override
     public String getType(Uri uri) {
-        return PNG_MIME_TYPE;
+        if (sUriMatcher.match(uri) == BOXART_URI_ID) {
+            return PNG_MIME_TYPE;
+        }
+        return null;
     }
 
     @Override

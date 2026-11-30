@@ -5,8 +5,7 @@ def keystoreProps = new java.util.Properties()
 if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { keystoreProps.load(it) }
 }
-def universalApk = project.hasProperty("universalApk")
-
+def enable3d = !project.hasProperty("lite")
 android {
     ndkVersion "29.0.14206865"
 
@@ -14,15 +13,42 @@ android {
 
     namespace 'com.limelight'
 
+    sourceSets {
+        main {
+            if (enable3d) {
+                // Optional AI 2D-to-3D stack: MiDaS model, OpenCV and LiteRT.
+                java.srcDirs += 'src/with3d/java'
+                assets.srcDirs += 'src/with3d/assets'
+            } else {
+                // Lite build: same public API, no OpenCV/LiteRT/MiDaS.
+                java.srcDirs += 'src/no3d/java'
+            }
+        }
+    }
+
     defaultConfig {
         minSdk 21
         targetSdk 36
 
-        versionName "1.0.3"
-        versionCode = 4
+        versionName "1.0.4"
+        versionCode = 5
+
+        // Ship only locales whose translation is complete. Partial translations
+        // remain in the source tree for future work but are not packaged, so a
+        // system locale outside this list falls back cleanly to English.
+        resourceConfigurations += ['en', 'es', 'ru', 'zh-rCN', 'zh-rTW']
+
+        // Consumed by StreamContainer/StreamSettings to disable 3D in lite builds.
+        buildConfigField "boolean", "ENABLE_AI_3D", enable3d ? "true" : "false"
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
         ndk.debugSymbolLevel = 'FULL'
+
+        // ARM-only application. This filter also strips x86/x86_64 libraries
+        // pulled in by AAR dependencies (OpenCV/LiteRT) from the universal APK.
+        ndk {
+            abiFilters "arm64-v8a", "armeabi-v7a"
+        }
     }
 
     flavorDimensions.add("root")
@@ -122,8 +148,9 @@ android {
             resValue "string", "app_label_root", "Artemis (Root)"
             resValue "string", "app_label_game", "Artemis (Game)"
 
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Keep debug builds debuggable: R8 makes stack traces and incremental
+            // builds harder to work with. Release is still minified and shrunk.
+            minifyEnabled false
         }
         release {
             // Public fork identity. See README for provenance and signing.
@@ -133,6 +160,7 @@ android {
 
             if (keystorePropsFile.exists()) { signingConfig signingConfigs.release }
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -145,9 +173,14 @@ android {
 
     splits {
         abi {
-            enable !universalApk
+            // Artemis 2026 targets Android ARM devices only: phones, tablets
+            // and Android TV. arm64-v8a covers 64-bit ARM and armeabi-v7a
+            // covers 32-bit ARM. The universal APK bundles both ARM ABIs.
+            // x86/x86_64 are intentionally not built or published.
+            enable true
             reset()
-            include "x86", "x86_64", "armeabi-v7a", "arm64-v8a"
+            include "armeabi-v7a", "arm64-v8a"
+            universalApk true
         }
     }
 
@@ -170,11 +203,13 @@ dependencies {
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'com.google.android.material:material:1.13.0'
-    implementation 'com.github.ByteHamster:SearchPreference:v2.5.1'
-    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
-    implementation 'com.google.ai.edge.litert:litert:1.4.0'
-    implementation 'com.google.ai.edge.litert:litert-gpu:1.4.0'
-    implementation 'org.opencv:opencv:4.12.0'
+
+    if (enable3d) {
+        // Only the 3D build pays for the AI depth model, OpenCV and LiteRT.
+        implementation 'com.google.ai.edge.litert:litert:1.4.0'
+        implementation 'com.google.ai.edge.litert:litert-gpu:1.4.0'
+        implementation 'org.opencv:opencv:4.12.0'
+    }
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 
@@ -186,30 +221,140 @@ dependencies {
 }
 
 // ---------------------------------------------------------------------------
-// Exportación automática de APKs a artemis_V2026/Release
+// Exportación automática de APKs
 //
-// Solo se exporta la variante arm64-v8a para evitar duplicados:
-//   Release/artemis.apk        -> release arm64 (sin firmar)
-//   Release/artemis-debug.apk  -> debug arm64 (firmado con clave debug)
+// Release (solo variantes publicables ARM, sin duplicados):
+//   artemis_V2026/Release/
+//     - Artemis-<version>-arm64-v8a.apk
+//     - Artemis-<version>-armeabi-v7a.apk
+//     - Artemis-<version>-universal.apk (arm64-v8a + armeabi-v7a)
 //
-// Las demás ABI siguen generándose en app/build/outputs/apk si se necesitan.
+// Debug (solo pruebas, fuera de la carpeta publicable):
+//   artemis_V2026/Debug/
+//     - Artemis-<version>-arm64-v8a-debug.apk
+//     - Artemis-<version>-armeabi-v7a-debug.apk
+//     - Artemis-<version>-universal-debug.apk
+//
+// Con -Plite se usa el prefijo -lite-. x86/x86_64 no forman parte de la
+// compilación ni de la exportación. La exportación solo se ejecuta si el
+// ensamblado terminó correctamente.
 // ---------------------------------------------------------------------------
 def artemisExportDir = rootProject.file("../../Release")
+def artemisDebugDir = rootProject.file("../../Debug")
+def artemisVersion = android.defaultConfig.versionName ?: "1.0.4"
+
+def versionedApkName = { String fileName ->
+    def prefix = enable3d ? "Artemis-${artemisVersion}" : "Artemis-${artemisVersion}-lite"
+    if (fileName.contains("-arm64-v8a-")) return "${prefix}-arm64-v8a.apk"
+    if (fileName.contains("-armeabi-v7a-")) return "${prefix}-armeabi-v7a.apk"
+    if (fileName.contains("-universal-")) return "${prefix}-universal.apk"
+    return fileName
+}
+
+// Fails the export if an APK contains native libraries for anything other
+// than the supported ARM ABIs. This catches stale universal APKs left in the
+// build directory by a previous configuration that still included x86.
+def assertArmOnlyApk = { File apk ->
+    def abis = new TreeSet<String>()
+    def zip = new java.util.zip.ZipFile(apk)
+    try {
+        zip.entries().each { entry ->
+            if (entry.name.startsWith("lib/")) {
+                def parts = entry.name.split("/")
+                if (parts.length > 2) {
+                    abis.add(parts[1])
+                }
+            }
+        }
+    } finally {
+        zip.close()
+    }
+
+    def unsupported = abis.findAll { it != "arm64-v8a" && it != "armeabi-v7a" }
+    if (!unsupported.isEmpty()) {
+        throw new GradleException(
+                "Refusing to export " + apk.name + ": unsupported ABIs " + unsupported +
+                ". Artemis 2026 is ARM-only (arm64-v8a, armeabi-v7a). " +
+                "Run 'gradlew clean' once after changing the ABI configuration to remove stale x86 libraries.")
+    }
+    if (abis.isEmpty()) {
+        throw new GradleException("Refusing to export " + apk.name + ": no native libraries found.")
+    }
+}
 
 tasks.register("exportArtemisReleaseApks", Copy) {
+    group = "artemis"
+    description = "Copies the ARM ABI and universal release APKs to Release"
+
     from(layout.buildDirectory.dir("outputs/apk/nonRoot_game/release")) {
+        // Explicit ARM-only patterns: never export stale x86/x86_64 APKs left
+        // in the build directory by an older configuration.
         include "*-arm64-v8a-*.apk"
-        rename { "artemis.apk" }
+        include "*-armeabi-v7a-*.apk"
+        include "*-universal-*.apk"
+        rename versionedApkName
     }
     into artemisExportDir
+
+    onlyIf {
+        def assembleTask = tasks.findByName("assembleNonRoot_gameRelease")
+        assembleTask != null && assembleTask.state.failure == null
+    }
+
+    doFirst {
+        if (!keystorePropsFile.exists()) {
+            def targetName = enable3d
+                    ? "Release/Artemis-${artemisVersion}-universal.apk"
+                    : "Release/Artemis-${artemisVersion}-lite-universal.apk"
+            throw new GradleException(
+                    "Refusing to export " + targetName + ": keystore.properties is missing. " +
+                    "A release APK must be signed before it is published.")
+        }
+
+        def apkDir = layout.buildDirectory.dir("outputs/apk/nonRoot_game/release").get().asFile
+        ["-arm64-v8a-", "-armeabi-v7a-", "-universal-"].each { marker ->
+            def found = apkDir.listFiles({ File f ->
+                f.isFile() && f.name.contains(marker) && f.name.endsWith(".apk")
+            } as FileFilter)
+            if (found == null || found.length == 0) {
+                throw new GradleException("No release APK for " + marker + " in " + apkDir)
+            }
+            found.each { assertArmOnlyApk(it) }
+        }
+    }
 }
 
 tasks.register("exportArtemisDebugApks", Copy) {
+    group = "artemis"
+    description = "Copies the ARM ABI and universal debug APKs to Debug"
+
     from(layout.buildDirectory.dir("outputs/apk/nonRoot_game/debug")) {
+        // Explicit ARM-only patterns: never export stale x86/x86_64 APKs left
+        // in the build directory by an older configuration.
         include "*-arm64-v8a-*.apk"
-        rename { "artemis-debug.apk" }
+        include "*-armeabi-v7a-*.apk"
+        include "*-universal-*.apk"
+        rename { fileName -> versionedApkName(fileName).replace(".apk", "-debug.apk") }
     }
-    into artemisExportDir
+    into artemisDebugDir
+
+    onlyIf {
+        def assembleTask = tasks.findByName("assembleNonRoot_gameDebug")
+        assembleTask != null && assembleTask.state.failure == null
+    }
+
+    doFirst {
+        def apkDir = layout.buildDirectory.dir("outputs/apk/nonRoot_game/debug").get().asFile
+        ["-arm64-v8a-", "-armeabi-v7a-", "-universal-"].each { marker ->
+            def found = apkDir.listFiles({ File f ->
+                f.isFile() && f.name.contains(marker) && f.name.endsWith(".apk")
+            } as FileFilter)
+            if (found == null || found.length == 0) {
+                throw new GradleException("No debug APK for " + marker + " in " + apkDir)
+            }
+            found.each { assertArmOnlyApk(it) }
+        }
+    }
 }
 
 tasks.matching { it.name == "assembleNonRoot_gameRelease" }.configureEach {

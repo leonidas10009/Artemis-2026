@@ -1,11 +1,12 @@
 package com.limelight.computers;
 
-import java.io.FileNotFoundException;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.util.Locale;
-import java.util.Random;
 
 import com.limelight.LimeLog;
 
@@ -14,6 +15,7 @@ import android.content.Context;
 public class IdentityManager {
     private static final String UNIQUE_ID_FILE_NAME = "uniqueid";
     private static final int UID_SIZE_IN_BYTES = 8;
+    private static final int UID_HEX_LENGTH = UID_SIZE_IN_BYTES * 2;
 
     private String uniqueId;
 
@@ -23,51 +25,128 @@ public class IdentityManager {
             uniqueId = generateNewUniqueId(c);
         }
 
-        LimeLog.info("UID is now: "+uniqueId);
+        LimeLog.info("UID is now: " + uniqueId);
     }
 
     public String getUniqueId() {
         return uniqueId;
     }
 
-    private static String loadUniqueId(Context c) {
-        // 2 Hex digits per byte
-        char[] uid = new char[UID_SIZE_IN_BYTES * 2];
-        LimeLog.info("Reading UID from disk");
-        try (final InputStreamReader reader =
-                     new InputStreamReader(c.openFileInput(UNIQUE_ID_FILE_NAME))
-        ) {
-            if (reader.read(uid) != UID_SIZE_IN_BYTES * 2) {
-                LimeLog.severe("UID file data is truncated");
+    private static File getNoBackupFile(Context c) {
+        return new File(c.getNoBackupFilesDir(), UNIQUE_ID_FILE_NAME);
+    }
+
+    private static File getLegacyFile(Context c) {
+        return new File(c.getFilesDir(), UNIQUE_ID_FILE_NAME);
+    }
+
+    private static String readUniqueId(File file) {
+        if (!file.isFile()) {
+            return null;
+        }
+
+        try (FileInputStream in = new FileInputStream(file)) {
+            byte[] data = new byte[128];
+            int length = in.read(data);
+            if (length <= 0) {
                 return null;
             }
-            return new String(uid);
-        } catch (FileNotFoundException e) {
-            LimeLog.info("No UID file found");
-            return null;
+
+            String value = new String(data, 0, length, StandardCharsets.US_ASCII).trim();
+            if (value.length() != UID_HEX_LENGTH) {
+                LimeLog.severe("UID file data is truncated or has an invalid length");
+                return null;
+            }
+
+            for (int i = 0; i < value.length(); i++) {
+                if (Character.digit(value.charAt(i), 16) < 0) {
+                    LimeLog.severe("UID file contains non-hexadecimal data");
+                    return null;
+                }
+            }
+
+            return value;
         } catch (IOException e) {
-            LimeLog.severe("Error while reading UID file");
-            e.printStackTrace();
+            LimeLog.severe("Error while reading UID file: " + e.getMessage());
             return null;
         }
     }
 
-    private static String generateNewUniqueId(Context c) {
-        // Generate a new UID hex string
-        LimeLog.info("Generating new UID");
-        String uidStr = String.format((Locale)null, "%016x", new Random().nextLong());
-
-        try (final OutputStreamWriter writer =
-                     new OutputStreamWriter(c.openFileOutput(UNIQUE_ID_FILE_NAME, 0))
-        ) {
-            writer.write(uidStr);
-            LimeLog.info("UID written to disk");
-        } catch (IOException e) {
-            LimeLog.severe("Error while writing UID file");
-            e.printStackTrace();
+    private static String loadUniqueId(Context c) {
+        File noBackupFile = getNoBackupFile(c);
+        String id = readUniqueId(noBackupFile);
+        if (id != null) {
+            return id;
         }
 
-        // We can return a UID even if I/O fails
+        // Migrate installations that stored the UID in the backup-enabled files
+        // directory before the no-backup move. Keep the old value so existing hosts
+        // continue to recognize this client.
+        File legacyFile = getLegacyFile(c);
+        String legacyId = readUniqueId(legacyFile);
+        if (legacyId == null) {
+            return null;
+        }
+
+        if (writeUniqueId(noBackupFile, legacyId)) {
+            LimeLog.info("Migrated UID to no-backup storage");
+            if (!legacyFile.delete()) {
+                LimeLog.warning("Unable to delete legacy UID file " + legacyFile);
+            }
+        } else {
+            LimeLog.warning("Unable to persist migrated UID; continuing with the legacy value");
+        }
+
+        return legacyId;
+    }
+
+    private static String generateNewUniqueId(Context c) {
+        byte[] bytes = new byte[UID_SIZE_IN_BYTES];
+        new SecureRandom().nextBytes(bytes);
+
+        StringBuilder builder = new StringBuilder(UID_HEX_LENGTH);
+        for (byte b : bytes) {
+            builder.append(String.format(Locale.ROOT, "%02x", b & 0xFF));
+        }
+
+        String uidStr = builder.toString();
+        if (!writeUniqueId(getNoBackupFile(c), uidStr)) {
+            // We can return a UID even if I/O fails; the next launch will try again.
+            LimeLog.severe("Unable to write UID file");
+        }
+
         return uidStr;
+    }
+
+    private static boolean writeUniqueId(File target, String uidStr) {
+        File parent = target.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            LimeLog.severe("Unable to create UID directory " + parent);
+            return false;
+        }
+
+        File temp = new File(target.getPath() + ".tmp");
+        try (FileOutputStream out = new FileOutputStream(temp)) {
+            out.write(uidStr.getBytes(StandardCharsets.US_ASCII));
+            out.flush();
+            out.getFD().sync();
+        } catch (IOException e) {
+            LimeLog.severe("Error while writing UID file: " + e.getMessage());
+            //noinspection ResultOfMethodCallIgnored
+            temp.delete();
+            return false;
+        }
+
+        // Rename is atomic on the same filesystem; fall back to delete-then-rename
+        // only when the platform cannot replace an existing file.
+        if (!temp.renameTo(target)) {
+            if (!(target.exists() && target.delete() && temp.renameTo(target))) {
+                //noinspection ResultOfMethodCallIgnored
+                temp.delete();
+                return false;
+            }
+        }
+
+        return true;
     }
 }

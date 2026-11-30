@@ -1,12 +1,65 @@
 # Changelog
 
-## Unreleased
+## Artemis 2026 1.0.4 - 2026-11-30
 
-- Documented the **Fit**, **Fill** and **Stretch** video scale modes, where to
-  find them, and how to get full-screen video without bars or distortion using
-  client-side crop or a matching virtual display.
-- Added the Spanish labels for **Video Scale Mode**, **Fit**, **Fill** and
-  **Stretch** so the setting is discoverable in the Spanish UI.
+Maintenance release focused on correctness, security and build reliability.
+
+- Packaging: the default build remains the **full 3D app**, now generating both
+  **ARM ABIs** (`arm64-v8a`, `armeabi-v7a`) plus the ARM-only **universal** APK
+  in one pass. `Artemis-1.0.4-universal.apk` is the universal full build. An
+  optional `-Plite` build drops MiDaS, OpenCV and LiteRT and names the APKs
+  `Artemis-...-lite-*`; the 3D preference is disabled with an explanatory
+  summary there.
+- **ARM-only release:** x86/x86_64 are no longer built, packaged or published.
+  The universal APK now contains only arm64-v8a + armeabi-v7a and drops from
+  ~102.4 MB to ~50.6 MB (lite: ~13.5 MB to ~9.7 MB). The export task fails if
+  any APK still contains non-ARM native libraries, and
+  `tools/verify_release.py` validates the whole `Release` folder and writes
+  `SHA256SUMS.txt`.
+- **Release layout:** `Release` contains only the six publishable ARM APKs and
+  the release documents, without duplicate aliases. Debug APKs are exported to
+  `Debug` (outside `Release`) and are not published. Historical x86/x86_64 APKs
+  live in `obsoleto-x86`.
+- Added GitHub Actions CI (lint, unit tests and full/lite APK builds) and removed
+  the stale AppVeyor configuration.
+- Hardened the FileProvider paths and restricted the in-app documentation WebView
+  to HTTPS.
+- Added Gradle distribution SHA-256 verification.
+- Completed the Spanish, Russian, Simplified Chinese and Traditional Chinese
+  translations (717 keys, 100%). Only fully translated locales are packaged;
+  partial translations remain in the source tree but are filtered out of the APK
+  so Android falls back cleanly to English instead of mixing languages.
+- Added `tools/check_translations.py` (missing keys, placeholders, language
+  selector and `locales_config.xml`) and wired it into CI.
+- Moved hardcoded UI strings to resources and marked virtual-keyboard keycaps as
+  intentionally non-translatable.
+- Fixed multi-controller axis fusion: analog axes and triggers are no longer
+  combined with bitwise OR. This corrects phantom stick drift when a controller
+  is split across Android input devices or when the on-screen controller is
+  active. Trigger values are compared as unsigned 0..255 values.
+- Restored the normal `CAPTURE_KEYBOARD` permission and added a defensive
+  permission check/SecurityException guard for Android 16.1+ native keyboard
+  capture. `lint` now reports 0 errors.
+- Moved the client private key, certificate and UID to no-backup storage with a
+  transparent migration for existing installations. The private key, legacy
+  files and pairing database are excluded from Auto Backup and device transfer.
+- Hardened `PosterContentProvider`: canonical `/boxart/{uuid}/{appId}` matching,
+  UUID/app-id validation and canonical-path containment.
+- Malformed render mode, mouse mode and FPS preferences now fall back safely
+  instead of crashing at startup or stream start.
+- Removed unnecessary reflection around `forceTightThresholds`.
+- Reduced the Prevent Packet Loss keepalive from 50 packets/s (20 ms) to one
+  packet every 5 seconds.
+- Release export now runs only after a successful assemble and refuses to
+  publish an unsigned APK.
+- Enabled resource shrinking, disabled minification for debug builds and
+  disabled GWP-ASan in release builds.
+- Added regression tests for axis fusion, identity migration, backup-safe
+  storage, provider validation and preference parsing.
+  Test suite: **71 tests, 0 failures**.
+- Documented the **Fit**, **Fill** and **Stretch** video scale modes and added
+  the Spanish labels for **Video Scale Mode**, **Fit**, **Fill** and **Stretch**.
+- Version `1.0.4` (versionCode `5`).
 
 ## Artemis 2026 1.0.3 - 2026-11-21
 

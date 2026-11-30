@@ -437,7 +437,7 @@
     <string name="title_render_mode_convergence_title">3D Convergence</string>
     <string name="title_render_mode_convergence_description">Reference: 50 - Balanced / 0: InFrontOfScreen /  100 - BehindOfScreen</string>
     <string name="title_render_mode_balance_shift_title">3D Eye Balance</string>
-    <string name="title_render_mode_balance_shift_description">Reference: 50 - Both eyes share 50% depth far/pop depth effect / 0: Left (100% Pop) - Right (100% Far) /  100 - Left Far - Right Pop // 100 or 0 provide best sharpness as one pixel always exist unshifted on the other eye </string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Reference: 50 - Both eyes share 50% depth far/pop depth effect / 0: Left (100% Pop) - Right (100% Far) /  100 - Left Far - Right Pop // 100 or 0 provide best sharpness as one pixel always exist unshifted on the other eye </string>
     <string name="title_render_mode_strength_title">3D Effect Strength</string>
     <string name="title_render_mode_strength_description">Reference: 50 - Higher more effect, but maybe strain on eyes and unnatural. Lower, easier on eyes and smoother expierence.</string>
     <string name="title_touchscreen_mode">Touchscreen Mode</string>
@@ -574,6 +574,20 @@
     <string name="virtual_keyboard_hide">Hide\nKBD</string>
     <string name="mouse_mode_multi_touch">Multi touch</string>
     <string name="render_mode_2d">Default 2D</string>
+<string name="render_mode_unavailable">3D rendering is not included in this build. Install the Artemis 3D APK to enable it.</string>
+    <string name="title_configuration">Configuration</string>
+    <string name="toast_hdr_not_supported">Display does not support HDR10</string>
+    <string name="toast_hdr_requires_android_7">HDR requires Android 7.0 or later</string>
+    <string name="toast_decoder_hdr_unsupported">Decoder does not support HDR10 profile</string>
+    <string name="toast_no_hevc_decoder">No HEVC decoder found</string>
+    <string name="toast_no_av1_decoder">No AV1 decoder found</string>
+    <string name="toast_mouse_emulation_on">Mouse emulation is ON</string>
+    <string name="toast_mouse_emulation_off">Mouse emulation is OFF</string>
+    <string name="toast_error_loading_custom_keys">Error loading custom keys: %1$s</string>
+    <string name="toast_language_reset">Language has been reset to default, please restart the app!</string>
+    <string name="title_streaming_settings">Streaming Settings</string>
+    <string name="title_add_computer_manually">Add Computer Manually</string>
+    <string name="seekbar_value_percent">%d%%</string>
     <string name="render_mode_3d_sbs">AI SBS 3D</string>
     <string name="render_mode_3d_sbs_movie">AI SBS 3D Movie (Synced)</string>
     <string name="mouse_mode_absolute_touch">Absolute touch</string>
@@ -611,6 +625,7 @@
     <string name="debug_info_not_supported">Not Supported</string>
     <string name="debug_info_details">Details: </string>
     <string name="debug_info_number_of_gamepads">Number of Gamepads: </string>
+    <string name="debug_info_number_of_gamepads_count">Number of Gamepads: %1$d\n%2$s</string>
     <string name="debug_info_accelerometer">+Accelerometer</string>
     <string name="debug_info_gyroscope">+Gyroscope</string>
     <string name="debug_info_stop_vibration">Stop Vibration</string>

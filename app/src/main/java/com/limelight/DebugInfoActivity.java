@@ -247,7 +247,7 @@ public class DebugInfoActivity extends AppCompatActivity implements View.OnClick
                 }
             }
         }
-        tx_gamepad_info.setText(getString(R.string.debug_info_number_of_gamepads) + ids.size() + "\n" + sb.toString());
+        tx_gamepad_info.setText(getString(R.string.debug_info_number_of_gamepads_count, ids.size(), sb.toString()));
     }
 
     private static InputDevice.MotionRange getMotionRangeForJoystickAxis(InputDevice dev, int axis) {

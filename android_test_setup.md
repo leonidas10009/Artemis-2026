@@ -12,9 +12,9 @@ Quick-start guide: writing JVM/Robolectric unit tests for this repo
     `app/build.gradle` already contains everything you need:  
 
         testImplementation 'junit:junit:4.13.2'
-        testImplementation 'androidx.test:core:1.5.0'
-        testImplementation 'org.robolectric:robolectric:4.11.1'
-        testImplementation 'org.mockito:mockito-core:5.11.0'
+        testImplementation 'androidx.test:core:1.7.0'
+        testImplementation 'org.robolectric:robolectric:4.16'
+        testImplementation 'org.mockito:mockito-core:5.19.0'
 
     Extra flag:  
 
@@ -51,7 +51,7 @@ Quick-start guide: writing JVM/Robolectric unit tests for this repo
     }
     ```
 
-    • `@Config(sdk = {33})` makes Robolectric emulate Android 13 (matches `compileSdk 34` while staying stable).  
+    • `@Config(sdk = {33})` makes Robolectric emulate Android 13 (matches `compileSdk 37` while staying stable).  
     • `shadows = …` suppresses native or platform calls:
 
       – `ShadowMoonBridge` eliminates the static initializer that tries `System.loadLibrary("moonbr")`, and provides minimal stubs/constants used by the app.  

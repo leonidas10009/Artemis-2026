@@ -25,8 +25,7 @@ public class LayoutInflationTest {
     @Test
     public void allLayoutsInflateSuccessfully() throws IllegalAccessException {
         Context base = ApplicationProvider.getApplicationContext();
-        Context context = new androidx.appcompat.view.ContextThemeWrapper(base,
-                androidx.appcompat.R.style.Theme_AppCompat);
+        Context context = new android.view.ContextThemeWrapper(base, R.style.AppTheme);
         for (int layoutId : getAllLayoutResourceIds()) {
             try {
                 LayoutInflater.from(context).inflate(layoutId, null);
@@ -35,6 +34,9 @@ public class LayoutInflationTest {
                 android.widget.FrameLayout dummyRoot = new android.widget.FrameLayout(context);
                 LayoutInflater.from(context).inflate(layoutId, dummyRoot, true);
             }
+            // Drain any runnables posted during inflation (animations, deferred
+            // layout work, etc.) so Robolectric does not report them as failures.
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
         }
     }
 

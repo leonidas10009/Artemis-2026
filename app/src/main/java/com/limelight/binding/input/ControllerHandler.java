@@ -1062,28 +1062,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         return context;
     }
 
-    private byte maxByMagnitude(byte a, byte b) {
-        int absA = Math.abs(a);
-        int absB = Math.abs(b);
-        if (absA > absB) {
-            return a;
-        }
-        else {
-            return b;
-        }
-    }
-
-    private short maxByMagnitude(short a, short b) {
-        int absA = Math.abs(a);
-        int absB = Math.abs(b);
-        if (absA > absB) {
-            return a;
-        }
-        else {
-            return b;
-        }
-    }
-
     private short getActiveControllerMask() {
         if (prefConfig.multiController) {
             return (short)(currentControllers | initialControllers | (prefConfig.onscreenController ? 1 : 0));
@@ -1246,12 +1224,12 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     context.controllerNumber == controllerNumber &&
                     context.mouseEmulationActive == originalContext.mouseEmulationActive) {
                 inputMap |= context.inputMap;
-                leftTrigger |= maxByMagnitude(leftTrigger, context.leftTrigger);
-                rightTrigger |= maxByMagnitude(rightTrigger, context.rightTrigger);
-                leftStickX |= maxByMagnitude(leftStickX, context.leftStickX);
-                leftStickY |= maxByMagnitude(leftStickY, context.leftStickY);
-                rightStickX |= maxByMagnitude(rightStickX, context.rightStickX);
-                rightStickY |= maxByMagnitude(rightStickY, context.rightStickY);
+                leftTrigger = ControllerAxisFusion.mergeTrigger(leftTrigger, context.leftTrigger);
+                rightTrigger = ControllerAxisFusion.mergeTrigger(rightTrigger, context.rightTrigger);
+                leftStickX = ControllerAxisFusion.mergeAxis(leftStickX, context.leftStickX);
+                leftStickY = ControllerAxisFusion.mergeAxis(leftStickY, context.leftStickY);
+                rightStickX = ControllerAxisFusion.mergeAxis(rightStickX, context.rightStickX);
+                rightStickY = ControllerAxisFusion.mergeAxis(rightStickY, context.rightStickY);
             }
         }
         for (int i = 0; i < usbDeviceContexts.size(); i++) {
@@ -1260,22 +1238,22 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     context.controllerNumber == controllerNumber &&
                     context.mouseEmulationActive == originalContext.mouseEmulationActive) {
                 inputMap |= context.inputMap;
-                leftTrigger |= maxByMagnitude(leftTrigger, context.leftTrigger);
-                rightTrigger |= maxByMagnitude(rightTrigger, context.rightTrigger);
-                leftStickX |= maxByMagnitude(leftStickX, context.leftStickX);
-                leftStickY |= maxByMagnitude(leftStickY, context.leftStickY);
-                rightStickX |= maxByMagnitude(rightStickX, context.rightStickX);
-                rightStickY |= maxByMagnitude(rightStickY, context.rightStickY);
+                leftTrigger = ControllerAxisFusion.mergeTrigger(leftTrigger, context.leftTrigger);
+                rightTrigger = ControllerAxisFusion.mergeTrigger(rightTrigger, context.rightTrigger);
+                leftStickX = ControllerAxisFusion.mergeAxis(leftStickX, context.leftStickX);
+                leftStickY = ControllerAxisFusion.mergeAxis(leftStickY, context.leftStickY);
+                rightStickX = ControllerAxisFusion.mergeAxis(rightStickX, context.rightStickX);
+                rightStickY = ControllerAxisFusion.mergeAxis(rightStickY, context.rightStickY);
             }
         }
         if (defaultContext.controllerNumber == controllerNumber) {
             inputMap |= defaultContext.inputMap;
-            leftTrigger |= maxByMagnitude(leftTrigger, defaultContext.leftTrigger);
-            rightTrigger |= maxByMagnitude(rightTrigger, defaultContext.rightTrigger);
-            leftStickX |= maxByMagnitude(leftStickX, defaultContext.leftStickX);
-            leftStickY |= maxByMagnitude(leftStickY, defaultContext.leftStickY);
-            rightStickX |= maxByMagnitude(rightStickX, defaultContext.rightStickX);
-            rightStickY |= maxByMagnitude(rightStickY, defaultContext.rightStickY);
+            leftTrigger = ControllerAxisFusion.mergeTrigger(leftTrigger, defaultContext.leftTrigger);
+            rightTrigger = ControllerAxisFusion.mergeTrigger(rightTrigger, defaultContext.rightTrigger);
+            leftStickX = ControllerAxisFusion.mergeAxis(leftStickX, defaultContext.leftStickX);
+            leftStickY = ControllerAxisFusion.mergeAxis(leftStickY, defaultContext.leftStickY);
+            rightStickX = ControllerAxisFusion.mergeAxis(rightStickX, defaultContext.rightStickX);
+            rightStickY = ControllerAxisFusion.mergeAxis(rightStickY, defaultContext.rightStickY);
         }
 
         if (originalContext.mouseEmulationActive) {
@@ -3097,7 +3075,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         public void toggleMouseEmulation() {
             mainThreadHandler.removeCallbacks(mouseEmulationRunnable);
             mouseEmulationActive = !mouseEmulationActive;
-            Toast.makeText(activityContext, "Mouse emulation is: " + (mouseEmulationActive ? "ON" : "OFF"), Toast.LENGTH_SHORT).show();
+            Toast.makeText(activityContext, mouseEmulationActive ? R.string.toast_mouse_emulation_on : R.string.toast_mouse_emulation_off, Toast.LENGTH_SHORT).show();
 
             if (mouseEmulationActive) {
                 mainThreadHandler.postDelayed(mouseEmulationRunnable, mouseEmulationReportPeriod);

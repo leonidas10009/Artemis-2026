@@ -2,4 +2,14 @@
 <full-backup-content>
     <!-- Don't sync preferences because it often contains device-specific data -->
     <exclude domain="sharedpref" path="."/>
+
+    <!-- The client private key is a credential and must never leave the device. -->
+    <exclude domain="file" path="client.key"/>
+    <exclude domain="file" path="client.crt"/>
+
+    <!-- Legacy location of the client identifier (pre-1.0.4 installs). -->
+    <exclude domain="file" path="uniqueid"/>
+
+    <!-- Host certificates and pairing state are device-specific credentials. -->
+    <exclude domain="database" path="."/>
 </full-backup-content>

@@ -1,0 +1,4 @@
+{
+  "shipped_locales": ["en", "es", "ru", "zh-rCN", "zh-rTW"],
+  "strict_locales": ["es", "ru", "zh-rCN", "zh-rTW"]
+}

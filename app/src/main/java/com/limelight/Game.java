@@ -53,6 +53,7 @@ import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.UiHelper;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.AlertDialog;
@@ -109,6 +110,7 @@ import android.widget.ImageButton;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
 import android.os.Looper;
@@ -165,6 +167,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private static final int THREE_FINGER_TAP_THRESHOLD = 300;
     private static final int FOUR_FINGER_TAP_THRESHOLD = 300;
     private static final int FIVE_FINGER_TAP_THRESHOLD = 300;
+
+    // Keepalive interval used when "Prevent Packet Loss" is enabled. The previous
+    // value (20 ms) sent 50 empty payloads per second for the whole session.
+    private static final long BACKGROUND_PING_INTERVAL_MS = 5000;
 
     private Handler timerHandler;
 
@@ -332,7 +338,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private final Runnable backgroundPing = () -> {
         if (connected) {
-            timerHandler.postDelayed(Game.this.backgroundPing, 20);
+            timerHandler.postDelayed(Game.this.backgroundPing, BACKGROUND_PING_INTERVAL_MS);
             MoonBridge.sendEmptyPayload();
         }
     };
@@ -621,11 +627,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                     if (!willStreamHdr) {
                         // Nope, no HDR for us :(
-                        Toast.makeText(this, "Display does not support HDR10", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, R.string.toast_hdr_not_supported, Toast.LENGTH_LONG).show();
                     }
                 }
                 else {
-                    Toast.makeText(this, "HDR requires Android 7.0 or later", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.toast_hdr_requires_android_7, Toast.LENGTH_LONG).show();
                 }
             }
         }
@@ -670,22 +676,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 glPrefs.glRenderer,
                 this);
 
-// --- Force tight thresholds (prefConfig.forceTightThresholds) ---
-        try {
-            boolean forceTight = false;
-            if (prefConfig != null) {
-                try {
-                    java.lang.reflect.Field f = prefConfig.getClass().getDeclaredField("forceTightThresholds");
-                    f.setAccessible(true);
-                    Object v = f.get(prefConfig);
-                    if (v instanceof Boolean) forceTight = (Boolean) v;
-                } catch (Throwable ignored) {}
-            }
-            try { decoderRenderer.setForceTightThresholds(forceTight); } catch (Throwable ignored) {}
-            if (forceTight) {
-                LimeLog.info("ForceTightThresholds enabled: using vsync-based thresholds on all devices");
-            }
-        } catch (Throwable ignored) {}
+        // Apply the latency profile selected in preferences.
+        decoderRenderer.setForceTightThresholds(prefConfig.forceTightThresholds);
+        if (prefConfig.forceTightThresholds) {
+            LimeLog.info("ForceTightThresholds enabled: using vsync-based thresholds on all devices");
+        }
 
 // --- latency profile selection ---
         try {
@@ -707,16 +702,16 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 // Don't stream HDR if the decoder can't support it
         if (willStreamHdr && !decoderRenderer.isHevcMain10Hdr10Supported() && !decoderRenderer.isAv1Main10Supported()) {
             willStreamHdr = false;
-            Toast.makeText(this, "Decoder does not support HDR10 profile", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.toast_decoder_hdr_unsupported, Toast.LENGTH_LONG).show();
         }
         // Display a message to the user if HEVC was forced on but we still didn't find a decoder
         if (prefConfig.videoFormat == PreferenceConfiguration.FormatOption.FORCE_HEVC && !decoderRenderer.isHevcSupported()) {
-            Toast.makeText(this, "No HEVC decoder found", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.toast_no_hevc_decoder, Toast.LENGTH_LONG).show();
         }
 
         // Display a message to the user if AV1 was forced on but we still didn't find a decoder
         if (prefConfig.videoFormat == PreferenceConfiguration.FormatOption.FORCE_AV1 && !decoderRenderer.isAv1Supported()) {
-            Toast.makeText(this, "No AV1 decoder found", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.toast_no_av1_decoder, Toast.LENGTH_LONG).show();
         }
 
         // H.264 is always supported
@@ -1346,11 +1341,25 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     public void setMetaKeyCaptureState(boolean enabled) {
-        // Android has native keyboard capture support starting in API 36.1
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) {
-            WindowManager.LayoutParams windowLayoutParams = getWindow().getAttributes();
-            windowLayoutParams.setKeyboardCaptureEnabled(enabled);
-            getWindow().setAttributes(windowLayoutParams);
+        // Android has native keyboard capture support starting in API 36.1.
+        // The API requires CAPTURE_KEYBOARD (a normal permission). Check it
+        // defensively as well: OEM builds or future policy changes must never
+        // turn a best-effort keyboard feature into a stream-start crash.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
+                Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAPTURE_KEYBOARD)
+                    != PackageManager.PERMISSION_GRANTED) {
+                LimeLog.warning("CAPTURE_KEYBOARD is not granted; native keyboard capture disabled");
+                return;
+            }
+
+            try {
+                WindowManager.LayoutParams windowLayoutParams = getWindow().getAttributes();
+                windowLayoutParams.setKeyboardCaptureEnabled(enabled);
+                getWindow().setAttributes(windowLayoutParams);
+            } catch (SecurityException e) {
+                LimeLog.warning("Unable to change keyboard capture state: " + e.getMessage());
+            }
         }
         else {
             // This uses custom APIs present on some Samsung devices to allow capture of

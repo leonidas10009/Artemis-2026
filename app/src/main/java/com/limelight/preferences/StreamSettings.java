@@ -29,6 +29,8 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
 
+import com.limelight.BuildConfig;
+
 import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -157,7 +159,7 @@ public class StreamSettings extends AppCompatActivity {
                 startActivity(intent, null);
             } else {
                 if (newPrefs.language == PreferenceConfiguration.DEFAULT_LANGUAGE) {
-                    Toast.makeText(this, "Language has been reset to default, please restart the app!", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.toast_language_reset, Toast.LENGTH_LONG).show();
                     System.exit(0);
                 }
             }
@@ -338,6 +340,14 @@ public class StreamSettings extends AppCompatActivity {
         public void initializePreferences() {
             addPreferencesFromResource(R.xml.preferences);
             PreferenceScreen screen = getPreferenceScreen();
+
+            if (!BuildConfig.ENABLE_AI_3D) {
+                Preference renderModePreference = findPreference("render_mode_list");
+                if (renderModePreference != null) {
+                    renderModePreference.setEnabled(false);
+                    renderModePreference.setSummary(R.string.render_mode_unavailable);
+                }
+            }
 
             AppCompatActivity activity = (AppCompatActivity) requireActivity();
             PackageManager pm = activity.getPackageManager();

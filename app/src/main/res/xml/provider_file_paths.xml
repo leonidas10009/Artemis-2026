@@ -1,18 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <external-path
-        name="external"
-        path="." />
-    <external-files-path
-        name="external_files"
-        path="." />
+    <!-- Only the two locations used by the app's explicit share actions:
+         cache/artemistics_logs.txt and external-cache/export_settings. -->
     <cache-path
         name="cache"
         path="." />
     <external-cache-path
         name="external_cache"
-        path="." />
-    <files-path
-        name="files"
         path="." />
 </paths>

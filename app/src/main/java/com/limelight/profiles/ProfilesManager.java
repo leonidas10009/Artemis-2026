@@ -13,11 +13,13 @@ import com.limelight.LimeLog;
 import com.limelight.preferences.PreferenceConfiguration;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -110,16 +112,34 @@ public class ProfilesManager {
                 return false;
             }
             File file = new File(dir, PROFILES_FILE);
-            try (Writer writer = new FileWriter(file)) {
+            File temp = new File(dir, PROFILES_FILE + ".tmp");
+
+            try (FileOutputStream out = new FileOutputStream(temp);
+                 Writer writer = new OutputStreamWriter(out, StandardCharsets.UTF_8)) {
                 Gson gson = new Gson();
                 ProfilesData data = new ProfilesData();
                 data.profiles = new ArrayList<>(profiles.values());
                 data.activeProfileId = activeProfileId;
                 gson.toJson(data, writer);
+                writer.flush();
+                out.getFD().sync();
             } catch (IOException e) {
                 LimeLog.warning("ArtemisProfile: Failed to save profiles to file:" + e);
                 e.printStackTrace();
+                //noinspection ResultOfMethodCallIgnored
+                temp.delete();
                 return false;
+            }
+
+            // Atomic replacement where the filesystem supports it; fall back to
+            // delete-then-rename on platforms that cannot replace an open file.
+            if (!temp.renameTo(file)) {
+                if (!(file.exists() && file.delete() && temp.renameTo(file))) {
+                    //noinspection ResultOfMethodCallIgnored
+                    temp.delete();
+                    LimeLog.warning("ArtemisProfile: Failed to replace profiles file");
+                    return false;
+                }
             }
         } catch (Exception e) {
             LimeLog.warning("ArtemisProfile: Failed to save profiles:" + e);

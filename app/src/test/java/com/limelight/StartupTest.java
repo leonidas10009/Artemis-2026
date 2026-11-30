@@ -50,9 +50,10 @@ public class StartupTest {
 
     @Test
     public void testApplicationStartup() {
-        // Test ArtemisApplication creation and initialization
-        ArtemisApplication app = new ArtemisApplication();
-        app.onCreate();
+        // Robolectric instantiates the Application declared in the manifest
+        // (ArtemisApplication) and attaches its base context before onCreate().
+        ArtemisApplication app = (ArtemisApplication) ApplicationProvider.getApplicationContext();
+        assertNotNull("Application should be created", app);
 
         // Verify ProfilesManager was initialized
         ProfilesManager manager = ProfilesManager.getInstance();

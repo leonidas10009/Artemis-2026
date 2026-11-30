@@ -6,6 +6,8 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.view.Display;
 
+import com.limelight.BuildConfig;
+import com.limelight.LimeLog;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.profiles.ProfilesManager;
 
@@ -147,6 +149,11 @@ public class PreferenceConfiguration {
     private static final String DEFAULT_VIDEO_SCALE_MODE = "fit";
     private static final boolean DEFAULT_AUTO_INVERT_VIDEO_RESOLUTION = true;
     private static final int DEFAULT_RESOLUTION_SCALE_FACTOR = 100;
+
+    private static final int RENDER_MODE_COUNT = 3;
+    private static final int MOUSE_MODE_COUNT = 6;
+    private static final float DEFAULT_FPS_VALUE = 60.0f;
+    private static final float MAX_FPS_VALUE = 1000.0f;
     private static final boolean DEFAULT_RESUME_WITHOUT_CONFIRM = false;
     private static final boolean DEFAULT_SOPS = true;
     private static final boolean DEFAULT_DISABLE_TOASTS = false;
@@ -712,6 +719,37 @@ private static int getFramePacingValue(Context context) {
                 Build.FINGERPRINT.contains("PPR1.180610.011/4079208_2235.1395");
     }
 
+    static int parseIntSafe(String value, int fallback, String settingName) {
+        if (value == null) {
+            return fallback;
+        }
+
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            LimeLog.warning("Invalid integer for " + settingName + " (\"" + value + "\"); using " + fallback);
+            return fallback;
+        }
+    }
+
+    static float parseFloatSafe(String value, float fallback, String settingName) {
+        if (value == null) {
+            return fallback;
+        }
+
+        try {
+            float parsed = Float.parseFloat(value.trim());
+            if (Float.isNaN(parsed) || Float.isInfinite(parsed)) {
+                LimeLog.warning("Non-finite float for " + settingName + " (\"" + value + "\"); using " + fallback);
+                return fallback;
+            }
+            return parsed;
+        } catch (NumberFormatException e) {
+            LimeLog.warning("Invalid float for " + settingName + " (\"" + value + "\"); using " + fallback);
+            return fallback;
+        }
+    }
+
     public static PreferenceConfiguration readPreferences(Context context) {
         return readPreferences(context, null);
     }
@@ -799,7 +837,14 @@ private static int getFramePacingValue(Context context) {
 
             config.width = PreferenceConfiguration.getWidthFromResolutionString(resStr);
             config.height = PreferenceConfiguration.getHeightFromResolutionString(resStr);
-            config.fps = Float.parseFloat(prefs.getString(FPS_PREF_STRING, PreferenceConfiguration.DEFAULT_FPS));
+
+            float fps = parseFloatSafe(prefs.getString(FPS_PREF_STRING, DEFAULT_FPS),
+                    DEFAULT_FPS_VALUE, FPS_PREF_STRING);
+            if (fps <= 0 || fps > MAX_FPS_VALUE) {
+                LimeLog.warning("Out-of-range FPS preference (" + fps + "); using " + DEFAULT_FPS_VALUE);
+                fps = DEFAULT_FPS_VALUE;
+            }
+            config.fps = fps;
         }
 
         if (prefs.contains(LEGACY_STRETCH_PREF_STRING)) {
@@ -891,12 +936,24 @@ private static int getFramePacingValue(Context context) {
         config.fullScreen = prefs.getBoolean(FULL_SCREEN_PREF_STRING, DEFAULT_FULL_SCREEN);
 
         String renderMode = prefs.getString("render_mode_list", "0");
-        int renderModeInt = Integer.parseInt(renderMode);
+        int renderModeInt = parseIntSafe(renderMode, 0, "render_mode_list");
+        if (renderModeInt < 0 || renderModeInt >= RENDER_MODE_COUNT) {
+            LimeLog.warning("Out-of-range render mode (" + renderModeInt + "); using 0");
+            renderModeInt = 0;
+        }
+        if (!BuildConfig.ENABLE_AI_3D && renderModeInt != 0) {
+            LimeLog.warning("3D render mode requested but this build has no 3D stack; using 0");
+            renderModeInt = 0;
+        }
         config.renderMode = renderModeInt;
 
         // Read mouse mode and set touch settings accordingly
         String mouseMode = prefs.getString("mouse_mode_list", "0");
-        int mouseModeInt = Integer.parseInt(mouseMode);
+        int mouseModeInt = parseIntSafe(mouseMode, 0, "mouse_mode_list");
+        if (mouseModeInt < 0 || mouseModeInt >= MOUSE_MODE_COUNT) {
+            LimeLog.warning("Out-of-range mouse mode (" + mouseModeInt + "); using 0");
+            mouseModeInt = 0;
+        }
         switch (mouseModeInt) {
             case 0: // Multi-touch
                 config.enableMultiTouchScreen = true;
