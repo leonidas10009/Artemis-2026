@@ -30,8 +30,8 @@ android {
         minSdk 21
         targetSdk 36
 
-        versionName "1.0.4"
-        versionCode = 5
+        versionName "1.0.5"
+        versionCode = 6
 
         // Ship only locales whose translation is complete. Partial translations
         // remain in the source tree for future work but are not packaged, so a
@@ -241,7 +241,7 @@ dependencies {
 // ---------------------------------------------------------------------------
 def artemisExportDir = rootProject.file("../../Release")
 def artemisDebugDir = rootProject.file("../../Debug")
-def artemisVersion = android.defaultConfig.versionName ?: "1.0.4"
+def artemisVersion = android.defaultConfig.versionName ?: "1.0.5"
 
 def versionedApkName = { String fileName ->
     def prefix = enable3d ? "Artemis-${artemisVersion}" : "Artemis-${artemisVersion}-lite"

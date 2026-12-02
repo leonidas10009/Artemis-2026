@@ -1,5 +1,21 @@
 # Changelog
 
+## Artemis 2026 1.0.5 - 2026-12-02
+
+Support-release update on top of 1.0.4.
+
+- Added a **Support** entry to the PC list overflow menu and to
+  **Settings › Misc**, linking to Buy Me a Coffee. It opens the default browser
+  on phones/tablets and the internal HTTPS WebView on Android TV.
+- The integration adds no manifest permissions; the URL is opened with
+  `ACTION_VIEW`/the existing `HelpActivity` fallback.
+- Added the project support link to `README.md` and `.github/FUNDING.yml`.
+- Completed the new strings for every shipped locale: English, Spanish, Russian,
+  Simplified Chinese and Traditional Chinese (720 keys, 100 %).
+- Added four regression tests for the support preference, the menu item, the
+  browser intent and the Android TV fallback. Test suite: **75 tests, 0 failures**.
+- Version `1.0.5` (versionCode `6`).
+
 ## Artemis 2026 1.0.4 - 2026-11-30
 
 Maintenance release focused on correctness, security and build reliability.
