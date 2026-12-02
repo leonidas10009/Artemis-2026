@@ -3,6 +3,7 @@
 [![Release](https://img.shields.io/github/v/release/leonidas10009/Artemis-2026?label=release)](https://github.com/leonidas10009/Artemis-2026/releases)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE.txt)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Android%20TV-green)](https://github.com/leonidas10009/Artemis-2026/releases)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/leonidas10009)
 
 Cliente Android de streaming para **Apollo/Sunshine**, basado en **Artemis (Moonlight Noir)** y **Moonlight**.
 
@@ -15,6 +16,10 @@ Cliente Android de streaming para **Apollo/Sunshine**, basado en **Artemis (Moon
 > **Memoria técnica:** [`MEMORIA_ARTEMIS.md`](MEMORIA_ARTEMIS.md)
 
 **Este es un fork no oficial.** No está afiliado a ClassicOldSong, Moonlight Stream ni LizardByte.
+
+## Apoyar el proyecto
+
+Si Artemis 2026 te resulta útil, puedes [invitarme a un café](https://buymeacoffee.com/leonidas10009). Tu apoyo ayuda a mantener el desarrollo y las releases.
 
 **Documentación:** [Apollo 2026 docs](https://leonidas10009.github.io/apollo-2026-docs/) · [Guía de Android TV](https://leonidas10009.github.io/apollo-2026-docs/es/android-tv/)
 
