@@ -1918,3 +1918,23 @@ Notas:
 - **Version:** `1.0.5` (versionCode `6`). La release 1.0.4 se conserva; no se
   reutiliza su versión para evitar que Android rechace la actualización por
   tener el mismo `versionCode`.
+
+---
+
+## 13.20 Correcciones de UI en tablet y selector de apps (2026-12-02)
+
+- **Menús de acciones en tablet:** corregido el despliegue de los bottom sheets.
+  Material envuelve el contenido en un `CoordinatorLayout`, por lo que el ancho
+  se aplicaba pero la gravedad no; la hoja quedaba mal colocada. Ahora
+  `UiHelper.configureBottomSheetForTablets()` se llama después de
+  `setContentView()` y antes de `show()`, y ajusta ancho y gravedad
+  `BOTTOM|CENTER_HORIZONTAL` sobre `CoordinatorLayout.LayoutParams`.
+  Afecta a las hojas de acciones de PC (`PcView`) y de apps (`AppView`).
+- **Indicador de selección de apps:** copiado de `artemis_android_tv` el
+  `tv_grid_selector` (inset 2 dp, relleno ámbar translúcido, borde de 3 dp y
+  esquinas de 18 dp) y aplicado a `app_grid_view.xml` y
+  `app_grid_view_small.xml` con `drawSelectorOnTop="true"`. Al tocar o mantener
+  pulsada una app, la tarjeta queda resaltada mientras se abre la hoja.
+- **Tokens:** añadidos `artemis_focus` y `artemis_focus_tint`.
+- **Pruebas:** nueva `TabletBottomSheetSmokeTest` que valida ancho, gravedad y
+  que la hoja sigue mostrándose. Total **76 pruebas, 0 fallos**. Lint: 0 errores.

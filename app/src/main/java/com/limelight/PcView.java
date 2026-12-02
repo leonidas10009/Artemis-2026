@@ -924,7 +924,6 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         stopComputerUpdates(false);
 
         BottomSheetDialog dialog = new BottomSheetDialog(this);
-        UiHelper.configureBottomSheetForTablets(this, dialog);
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
         container.setBackgroundResource(R.drawable.bg_bottom_sheet);
@@ -986,6 +985,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         addSheetAction(container, dialog, computer, DELETE_ID, R.string.pcview_menu_delete_pc);
 
         dialog.setContentView(container);
+        UiHelper.configureBottomSheetForTablets(this, dialog);
         dialog.setOnDismissListener(d -> startComputerUpdates());
         dialog.show();
     }

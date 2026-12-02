@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Tablet action sheets:** fixed the bottom sheets not deploying correctly on
+  tablets. The sheet is wrapped in a `CoordinatorLayout`, so the code was setting
+  its width but never its gravity; it is now configured after `setContentView()`
+  and before `show()`, with the correct bottom/center gravity.
+- **App selection indicator:** added the TV-style focused/selected outline from
+  the TV build (`tv_grid_selector`) to the normal and small app grids. Tapping or
+  long-pressing a card keeps it highlighted while the action sheet is open.
+- Added a tablet bottom-sheet regression test. Test suite: **76 tests, 0 failures**.
+
 ## Artemis 2026 1.0.5 - 2026-12-02
 
 Support-release update on top of 1.0.4.

@@ -535,7 +535,6 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         }
 
         BottomSheetDialog dialog = new BottomSheetDialog(this);
-        UiHelper.configureBottomSheetForTablets(this, dialog);
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
         container.setBackgroundResource(R.drawable.bg_bottom_sheet);
@@ -611,6 +610,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 R.string.applist_menu_export_launcher);
 
         dialog.setContentView(container);
+        UiHelper.configureBottomSheetForTablets(this, dialog);
         dialog.show();
     }
 
@@ -876,6 +876,10 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                     return;
                 }
 
+                // Keep the TV-style focus outline on the tapped card while the
+                // action sheet is open, even in touch mode.
+                ((AbsListView) arg0).setSelection(pos);
+
                 // Only open the context menu if something is running, otherwise start it
                 if (lastRunningAppId != 0) {
                     if (prefConfig.resumeWithoutConfirm && lastRunningAppId == app.app.getAppId()) {
@@ -902,6 +906,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             if (app == null) {
                 return true;
             }
+            ((AbsListView) parent).setSelection(position);
             showAppActions(app, view);
             return true;
         });

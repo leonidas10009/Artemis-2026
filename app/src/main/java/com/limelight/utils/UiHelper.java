@@ -27,6 +27,8 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
+
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.limelight.AppView;
 import com.limelight.Game;
@@ -120,31 +122,42 @@ public class UiHelper {
 
     /**
      * Keeps action sheets readable on tablets without changing the phone layout.
+     *
+     * Call this after {@link BottomSheetDialog#setContentView(View)} and before
+     * {@link android.app.Dialog#show()}. At that point the material dialog has
+     * already created its internal bottom-sheet container, so the width and
+     * gravity can be applied before the first layout instead of relying on an
+     * OnShowListener that may run after the sheet has already been misplaced.
      */
     public static void configureBottomSheetForTablets(Activity activity, BottomSheetDialog dialog) {
         if (!isTablet(activity)) {
             return;
         }
 
-        dialog.setOnShowListener(ignored -> {
-            View sheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
-            if (sheet == null) {
-                return;
-            }
+        View sheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        if (sheet == null) {
+            return;
+        }
 
-            int maxWidth = (int) activity.getResources().getDimension(R.dimen.artemis_sheet_max_width);
-            int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
-            int margin = (int) dpToPx(activity, 48);
-            int width = Math.min(maxWidth, screenWidth - margin);
+        int maxWidth = (int) activity.getResources().getDimension(R.dimen.artemis_sheet_max_width);
+        int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
+        int margin = (int) dpToPx(activity, 48);
+        int width = Math.min(maxWidth, screenWidth - margin);
 
-            ViewGroup.LayoutParams params = sheet.getLayoutParams();
-            params.width = width;
-            if (params instanceof FrameLayout.LayoutParams) {
-                ((FrameLayout.LayoutParams) params).gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-            }
-            sheet.setLayoutParams(params);
-            sheet.requestLayout();
-        });
+        ViewGroup.LayoutParams params = sheet.getLayoutParams();
+        params.width = width;
+        if (params instanceof CoordinatorLayout.LayoutParams) {
+            // BottomSheetDialog wraps its content in a CoordinatorLayout, so
+            // this is the layout params type we get on tablets. Without the
+            // gravity the sheet keeps its default top/start position and
+            // appears misaligned instead of deploying from the bottom.
+            ((CoordinatorLayout.LayoutParams) params).gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        }
+        else if (params instanceof FrameLayout.LayoutParams) {
+            ((FrameLayout.LayoutParams) params).gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        }
+        sheet.setLayoutParams(params);
+        sheet.requestLayout();
     }
 
     /**
