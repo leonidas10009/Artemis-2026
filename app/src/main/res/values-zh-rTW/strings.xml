@@ -854,4 +854,7 @@
     <string name="power_command_sent">電源命令已送出</string>
     <string name="power_command_failed">無法送出電源命令：%1$s</string>
     <string name="power_permission_denied">主機拒絕了伺服器命令權限。</string>
+    <string name="action_support">支持</string>
+    <string name="title_support_project">支持專案</string>
+    <string name="summary_support_project">在 Buy Me a Coffee 請我喝杯咖啡，支持 Artemis 2026 的開發</string>
 </resources>

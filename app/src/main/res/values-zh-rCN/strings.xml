@@ -468,6 +468,9 @@
     <string name="title_share_performance_logs_button">分享性能统计信息</string>
     <string name="title_software_update">软件更新</string>
     <string name="summary_software_update">ClassicOldSong 黑月光修改版 - 访问 GitHub Release 以获取更新</string>
+    <string name="action_support">支持</string>
+    <string name="title_support_project">支持项目</string>
+    <string name="summary_support_project">在 Buy Me a Coffee 请我喝杯咖啡，支持 Artemis 2026 的开发</string>
     <string name="title_follow_update">订阅更新</string>
     <string name="summary_follow_update">使用 Obtainium 订阅 Artemis 的更新</string>
     <string name="title_special_key_layout">特殊按键布局</string>

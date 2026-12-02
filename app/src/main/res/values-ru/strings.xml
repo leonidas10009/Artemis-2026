@@ -412,6 +412,9 @@
     <string name="title_share_performance_logs_button">Поделиться логами производительности</string>
     <string name="title_software_update">Обновление ПО</string>
     <string name="summary_software_update">Artemis Nior от ClassicOldSong — смотрите релизы на GitHub для последней версии</string>
+    <string name="action_support">Поддержать</string>
+    <string name="title_support_project">Поддержать проект</string>
+    <string name="summary_support_project">Угостите меня кофе на Buy Me a Coffee, чтобы поддержать разработку Artemis 2026</string>
     <string name="title_follow_update">Следить за обновлениями</string>
     <string name="summary_follow_update">Следите за обновлениями Artemis через Obtainium</string>
     <string name="title_special_key_layout">Раскладка спец-клавиш</string>
