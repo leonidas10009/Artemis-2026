@@ -23,6 +23,8 @@ Si Artemis 2026 te resulta útil, puedes [invitarme a un café](https://buymeaco
 
 **Documentación:** [Apollo 2026 docs](https://leonidas10009.github.io/apollo-2026-docs/) · [Guía de Android TV](https://leonidas10009.github.io/apollo-2026-docs/es/android-tv/)
 
+**Edición TV:** [Artemis TV](https://github.com/leonidas10009/artemis_android_tv) es la compilación para Android TV, con interfaz D-pad y el arreglo de pantalla negra HEVC en Amlogic. [Guía del arreglo](https://leonidas10009.github.io/apollo-2026-docs/es/moonlight-amlogic-pantalla-negra/).
+
 ## Origen y atribución
 
 - **Moonlight original:** <https://github.com/moonlight-stream/moonlight-android>
@@ -90,6 +92,8 @@ ARM-only y regenera `Release/SHA256SUMS.txt`.
 ### Android TV
 
 El APK incluye la actividad **LEANBACK_LAUNCHER**, banner de TV y no exige pantalla táctil. Funciona en Android TV/Google TV con mando o gamepad; usa `arm64-v8a`, `armeabi-v7a` o el **universal ARM** según el dispositivo.
+
+En cajas Amlogic (Xiaomi Mi Box, Onn 4K, Chromecast con Google TV), si HEVC muestra pantalla negra o unos 1 fps, usa **Artemis TV** o el modo H.264. Guía: [pantalla negra HEVC en Amlogic](https://leonidas10009.github.io/apollo-2026-docs/es/moonlight-amlogic-pantalla-negra/).
 
 ### Instalación
 
