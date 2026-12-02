@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Artemis 2026 1.0.6 - 2026-12-02
 
 - **Tablet action sheets:** fixed the bottom sheets not deploying correctly on
   tablets. The sheet is wrapped in a `CoordinatorLayout`, so the code was setting
@@ -10,6 +10,7 @@
   the TV build (`tv_grid_selector`) to the normal and small app grids. Tapping or
   long-pressing a card keeps it highlighted while the action sheet is open.
 - Added a tablet bottom-sheet regression test. Test suite: **76 tests, 0 failures**.
+- Version `1.0.6` (versionCode `7`).
 
 ## Artemis 2026 1.0.5 - 2026-12-02
 

@@ -3,7 +3,7 @@
 > Documento permanente de trabajo para el cliente **Artemis** de Apollo 2026.
 > Última actualización: **2026-12-02**.
 > Ruta del cliente: `E:\ProyectoProgramacion\apolo_V2026\artemis_V2026\Artemis\moonlight-android-moonlight-noir`
-> Versión desplegada: **Artemis 2026 1.0.5 (versionCode 6)**, base **Artemis 20.2.7 / Moonlight v12.2**.
+> Versión desplegada: **Artemis 2026 1.0.6 (versionCode 7)**, base **Artemis 20.2.7 / Moonlight v12.2**.
 > **ABIs soportadas:** solo ARM (`arm64-v8a`, `armeabi-v7a`). El APK universal
 > contiene únicamente esas dos; x86/x86_64 no se compilan ni se publican.
 >
@@ -43,8 +43,8 @@
 | Elemento | Valor |
 |---|---|
 | Producto | Artemis (cliente Android de Apollo/Sunshine) |
-| Versión Artemis actual | **1.0.5** |
-| versionCode | **6** |
+| Versión Artemis actual | **1.0.6** |
+| versionCode | **7** |
 | Base Artemis | **20.2.7** |
 | Base Moonlight | **v12.2** (`b48494c`) |
 | Paquete release | `com.leonidas10009.artemis2026` |
@@ -675,7 +675,7 @@ Al terminar, los APK se copian automáticamente a
 ### 6.4 APKs
 
 > **Nota:** las tablas de 6.4 y 6.5 son históricas (compilaciones 1.0.0/1.0.2).
-> Los artefactos vigentes son los de **1.0.5** documentados en **13.19**.
+> Los artefactos vigentes son los de **1.0.6** documentados en **13.20**.
 
 Ruta base:
 
@@ -710,7 +710,7 @@ Debug (firmado con clave debug de Android):
 > correspondiente a la compilación **1.0.0** del **2026-11-20**, con package
 > `com.leonidas10009.artemis2026`, APKs firmados, Fase 1 de interfaz, UI-05,
 > UI-07, optimización tablet, icono Artemis 2026 y energía remota (Fase 3B).
-> La exportación actual (1.0.5 ARM-only) copia las dos ABI ARM y el universal
+> La exportación actual (1.0.6 ARM-only) copia las dos ABI ARM y el universal
 > ARM; las filas x86/x86_64 de estas tablas son históricas de 1.0.0.
 
 ### 6.5 Salida automática a `artemis_V2026\Release`
@@ -733,10 +733,10 @@ Nombres:
 
 | Archivo exportado | Origen | Tamaño | SHA-256 | Firma | Uso |
 |---|---|---:|---|---|---|
-| `Release/Artemis-1.0.5-universal.apk` | `release/...-universal-...apk` | 50.633.070 B | `6003A182939DA6CD5E6203CE9C8D5D9408C7CABF2253A61C2C03BF09C3EAF4D5` | Firmado con clave release | Publicar (recomendado) |
-| `Release/Artemis-1.0.5-arm64-v8a.apk` | `release/...-arm64-v8a-...apk` | 38.578.382 B | `3F31E7D39095CB2AE85688CB60353C4815507DCC49097D03160D77BD242CF3FE` | Firmado con clave release | Publicar |
-| `Release/Artemis-1.0.5-armeabi-v7a.apk` | `release/...-armeabi-v7a-...apk` | 35.780.565 B | `0081E7F8276E569DA5FD1B11ADD9CD907182B05399FBB7D261FEEA2A51C102B1` | Firmado con clave release | Publicar |
-| `Debug/Artemis-1.0.5-universal-debug.apk` | `debug/...-universal-...apk` | 62.633.936 B | `4EF3B089673DC5BE8DA8097B4E1ADB00B71B045BB7DBD21732E8E365A886A1CA` | Firmado con clave debug | **Solo pruebas** |
+| `Release/Artemis-1.0.6-universal.apk` | `release/...-universal-...apk` | 50.633.799 B | `BB8B86DA4A757C31ACF1CBDA2D033945160E8E8ACF282D3E595BC0D8F2DCDA3F` | Firmado con clave release | Publicar (recomendado) |
+| `Release/Artemis-1.0.6-arm64-v8a.apk` | `release/...-arm64-v8a-...apk` | 38.579.104 B | `C1C62F9A4A78F3C2EDD932A82B2D7B7E3F503AF855E267BE7C12A94E63A1F289` | Firmado con clave release | Publicar |
+| `Release/Artemis-1.0.6-armeabi-v7a.apk` | `release/...-armeabi-v7a-...apk` | 35.781.275 B | `02441F3F3FD8BC3DF3728140C995749F3859E30FB1C5AE89EB49A5F4950DB0C3` | Firmado con clave release | Publicar |
+| `Debug/Artemis-1.0.6-universal-debug.apk` | `debug/...-universal-...apk` | 62.634.821 B | `E2A10369BA5BB149B02B9954A98C096E723A7B6F804F1AE3B8489ED84CC5BB65` | Firmado con clave debug | **Solo pruebas** |
 | `LEEME_APK.txt` | — | — | — | — | Explica cuál usar |
 
 Las variantes lite usan el prefijo `-lite-`. `Release` solo contiene APKs
@@ -1003,7 +1003,8 @@ logs temporales en `createControllerContext()` y `handleAxisSet()`.
 | **1.0.2** | **3** | Artemis `20.2.7` + Moonlight **v12.2** | Elimina el servicio de accesibilidad: corrección real del bloqueo de Play Protect |
 | 1.0.3 | 4 | Artemis `20.2.7` + Moonlight **v12.2** | Tarjetas de apps, textos Apollo y escala de vídeo |
 | 1.0.4 | 5 | Artemis `20.2.7` + Moonlight **v12.2** | Correcciones estructurales: fusión de ejes, `CAPTURE_KEYBOARD`, backup de identidad, provider, preferencias y release fail-safe |
-| **1.0.5** | **6** | Artemis `20.2.7` + Moonlight **v12.2** | Entrada **Apoyar** (Buy Me a Coffee), traducciones completas y 4 pruebas de regresión; sin permisos nuevos |
+| 1.0.5 | 6 | Artemis `20.2.7` + Moonlight **v12.2** | Entrada **Apoyar** (Buy Me a Coffee), traducciones completas y 4 pruebas de regresión; sin permisos nuevos |
+| **1.0.6** | **7** | Artemis `20.2.7` + Moonlight **v12.2** | Hojas de acciones desplegadas correctamente en tablet y selector TV en las tarjetas de apps |
 
 ---
 
@@ -1795,13 +1796,12 @@ Notas:
 
 - **Repositorio:** <https://github.com/leonidas10009/Artemis-2026>
 - **Rama principal:** `main`
-- **Estado:** rama `main` con release pública **1.0.4** disponible en
-  <https://github.com/leonidas10009/Artemis-2026/releases/tag/v1.0.4> y la
-  **1.0.5** preparada para publicar.
-- **Tag de la release:** `v1.0.5` sobre el commit de la integración de Buy Me a
-  Coffee y las traducciones completas.
-- **Release anterior:** `v1.0.4` (se conserva).
-- **Release 1.0.5:** APKs firmados arm64, armv7 y universal ARM publicados como
+- **Estado:** rama `main` con release pública **1.0.6** disponible en
+  <https://github.com/leonidas10009/Artemis-2026/releases/tag/v1.0.6>.
+- **Tag de la release:** `v1.0.6` sobre el commit de las correcciones de tablet y
+  el selector de apps.
+- **Release anterior:** `v1.0.5` (se conserva).
+- **Release 1.0.6:** APKs firmados arm64, armv7 y universal ARM publicados como
   assets, con sus hashes en el README y en el cuerpo de la release.
 - **Remoto:** `origin` → `https://github.com/leonidas10009/Artemis-2026.git`
 - **Package:** `com.leonidas10009.artemis2026` (release) y
@@ -1938,3 +1938,17 @@ Notas:
 - **Tokens:** añadidos `artemis_focus` y `artemis_focus_tint`.
 - **Pruebas:** nueva `TabletBottomSheetSmokeTest` que valida ancho, gravedad y
   que la hoja sigue mostrándose. Total **76 pruebas, 0 fallos**. Lint: 0 errores.
+- **Version:** `1.0.6` (versionCode `7`).
+- **Assets 1.0.6** (en `artemis_V2026\Release`):
+  - `Artemis-1.0.6-universal.apk` — 50.633.799 B —
+    `BB8B86DA4A757C31ACF1CBDA2D033945160E8E8ACF282D3E595BC0D8F2DCDA3F`
+  - `Artemis-1.0.6-arm64-v8a.apk` — 38.579.104 B —
+    `C1C62F9A4A78F3C2EDD932A82B2D7B7E3F503AF855E267BE7C12A94E63A1F289`
+  - `Artemis-1.0.6-armeabi-v7a.apk` — 35.781.275 B —
+    `02441F3F3FD8BC3DF3728140C995749F3859E30FB1C5AE89EB49A5F4950DB0C3`
+  - `Artemis-1.0.6-lite-universal.apk` — 9.683.044 B —
+    `AB5C1CCAEB505F399E38956A0B8CAC9C5CA9B3354F350BC2B57F56B41E2448CD`
+  - `Artemis-1.0.6-lite-arm64-v8a.apk` — 8.086.060 B —
+    `E33A441924F79207E2CADF1BCD00CFC85AE09FEC67D62E0D0C1FD3401AD75CDF`
+  - `Artemis-1.0.6-lite-armeabi-v7a.apk` — 7.361.906 B —
+    `66D59EED7D2EF9CD2D419072672B0F8A93A9BB53CE9B78D42BBD06B949007CAD`

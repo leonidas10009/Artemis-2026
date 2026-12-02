@@ -7,7 +7,7 @@
 
 Cliente Android de streaming para **Apollo/Sunshine**, basado en **Artemis (Moonlight Noir)** y **Moonlight**.
 
-> **Versión:** `1.0.5` (versionCode `6`)
+> **Versión:** `1.0.6` (versionCode `7`)
 > **Paquete release:** `com.leonidas10009.artemis2026`  
 > **Paquete debug:** `com.leonidas10009.artemis2026.debug`  
 > **Base:** Artemis `20.2.7` + Moonlight `v12.2` (`b48494c`)  
@@ -39,25 +39,25 @@ Los APKs se publican en [GitHub Releases](https://github.com/leonidas10009/Artem
 La compilación **por defecto** es la app completa con 3D, como las builds anteriores.
 Además se genera una variante **lite opcional** con `-Plite`.
 
-- **App completa (por defecto):** `Artemis-1.0.5-<abi>.apk` (solo ARM) y
-  `Artemis-1.0.5-universal.apk`. El universal es el **recomendado** si dudas de
+- **App completa (por defecto):** `Artemis-1.0.6-<abi>.apk` (solo ARM) y
+  `Artemis-1.0.6-universal.apk`. El universal es el **recomendado** si dudas de
   la ABI.
-- **Lite opcional:** `Artemis-1.0.5-lite-<abi>.apk` y
-  `Artemis-1.0.5-lite-universal.apk`.
+- **Lite opcional:** `Artemis-1.0.6-lite-<abi>.apk` y
+  `Artemis-1.0.6-lite-universal.apk`.
 
 Cada compilación genera **APKs por ABI ARM + universal ARM** en la misma pasada:
 
 | APK completo (3D) | Uso recomendado |
 |---|---|
-| `Artemis-1.0.5-universal.apk` | **ARM completa**: arm64-v8a + armeabi-v7a (recomendado) |
-| `Artemis-1.0.5-arm64-v8a.apk` | Móviles/tablets/TV ARM de 64 bits |
-| `Artemis-1.0.5-armeabi-v7a.apk` | Móviles/tablets/TV ARM de 32 bits |
+| `Artemis-1.0.6-universal.apk` | **ARM completa**: arm64-v8a + armeabi-v7a (recomendado) |
+| `Artemis-1.0.6-arm64-v8a.apk` | Móviles/tablets/TV ARM de 64 bits |
+| `Artemis-1.0.6-armeabi-v7a.apk` | Móviles/tablets/TV ARM de 32 bits |
 
 | APK lite (`-Plite`) | Uso recomendado |
 |---|---|
-| `Artemis-1.0.5-lite-universal.apk` | ARM completa sin 3D (recomendado) |
-| `Artemis-1.0.5-lite-arm64-v8a.apk` | ARM de 64 bits sin 3D |
-| `Artemis-1.0.5-lite-armeabi-v7a.apk` | ARM de 32 bits sin 3D |
+| `Artemis-1.0.6-lite-universal.apk` | ARM completa sin 3D (recomendado) |
+| `Artemis-1.0.6-lite-arm64-v8a.apk` | ARM de 64 bits sin 3D |
+| `Artemis-1.0.6-lite-armeabi-v7a.apk` | ARM de 32 bits sin 3D |
 
 > **Compatibilidad ARM:** `arm64-v8a` **no instala** en un móvil ARM de 32 bits.
 > Usa `armeabi-v7a` o el **universal** si no sabes qué ABI tiene el dispositivo.
@@ -70,22 +70,22 @@ Cada compilación genera **APKs por ABI ARM + universal ARM** en la misma pasada
 
 | APK completo | SHA-256 |
 |---|---|
-| `Artemis-1.0.5-arm64-v8a.apk` | `3F31E7D39095CB2AE85688CB60353C4815507DCC49097D03160D77BD242CF3FE` |
-| `Artemis-1.0.5-armeabi-v7a.apk` | `0081E7F8276E569DA5FD1B11ADD9CD907182B05399FBB7D261FEEA2A51C102B1` |
-| `Artemis-1.0.5-universal.apk` | `6003A182939DA6CD5E6203CE9C8D5D9408C7CABF2253A61C2C03BF09C3EAF4D5` |
+| `Artemis-1.0.6-arm64-v8a.apk` | `C1C62F9A4A78F3C2EDD932A82B2D7B7E3F503AF855E267BE7C12A94E63A1F289` |
+| `Artemis-1.0.6-armeabi-v7a.apk` | `02441F3F3FD8BC3DF3728140C995749F3859E30FB1C5AE89EB49A5F4950DB0C3` |
+| `Artemis-1.0.6-universal.apk` | `BB8B86DA4A757C31ACF1CBDA2D033945160E8E8ACF282D3E595BC0D8F2DCDA3F` |
 
 | APK lite | SHA-256 |
 |---|---|
-| `Artemis-1.0.5-lite-arm64-v8a.apk` | `822945F6E4FFA34A74427988921130374FFBD3B03CD7F0521B794F527B1D11FE` |
-| `Artemis-1.0.5-lite-armeabi-v7a.apk` | `E658B1D787DA6D07488D2D243CD865468C10D938C798553EE0BF8565AD25F886` |
-| `Artemis-1.0.5-lite-universal.apk` | `4B288AC3E1755646FC87544EED824B7FF1C5B46B039CC4B39C41BF3E97D3A17E` |
+| `Artemis-1.0.6-lite-arm64-v8a.apk` | `E33A441924F79207E2CADF1BCD00CFC85AE09FEC67D62E0D0C1FD3401AD75CDF` |
+| `Artemis-1.0.6-lite-armeabi-v7a.apk` | `66D59EED7D2EF9CD2D419072672B0F8A93A9BB53CE9B78D42BBD06B949007CAD` |
+| `Artemis-1.0.6-lite-universal.apk` | `AB5C1CCAEB505F399E38956A0B8CAC9C5CA9B3354F350BC2B57F56B41E2448CD` |
 
 `Release/SHA256SUMS.txt` contiene los hashes de los 6 APKs publicables.
 Los APKs de depuración viven en `Debug/`, fuera de `Release`, y no se publican:
-`Artemis-1.0.5-universal-debug.apk`
-(`4EF3B089673DC5BE8DA8097B4E1ADB00B71B045BB7DBD21732E8E365A886A1CA`) y
-`Artemis-1.0.5-lite-universal-debug.apk`
-(`0CBCBAF1F7D5286B48312B1673C84107757D18DC6675ED7FAED1247655F566ED`).
+`Artemis-1.0.6-universal-debug.apk`
+(`E2A10369BA5BB149B02B9954A98C096E723A7B6F804F1AE3B8489ED84CC5BB65`) y
+`Artemis-1.0.6-lite-universal-debug.apk`
+(`5AD903DA75784D77CB3656D88A6F5C7427592671416436E5FF4A6CBE50F3C9B3`).
 
 El script `tools/verify_release.py` comprueba que los APKs de `Release` son
 ARM-only y regenera `Release/SHA256SUMS.txt`.
@@ -124,15 +124,15 @@ el fork original aunque el código no lo activa.
   parte de la lista de permisos sensibles de Play Protect. Se usa únicamente para
   la captura nativa de teclado de Android 16.1+ y el código lo comprueba antes de
   invocarlo. El servicio de accesibilidad sigue eliminado.
-- Si Play Protect todavía muestra el aviso con el APK 1.0.5, puede deberse a la caché
+- Si Play Protect todavía muestra el aviso con el APK 1.0.6, puede deberse a la caché
   de reputación del paquete anterior: desinstala la versión bloqueada, reinicia el
-  dispositivo e instala el **universal** (o `Artemis-1.0.5-armeabi-v7a.apk` si el
+  dispositivo e instala el **universal** (o `Artemis-1.0.6-armeabi-v7a.apk` si el
 móvil es ARM de 32 bits). Como último
   recurso, desactiva temporalmente **Play Store → perfil → Play Protect → ajustes →
   Escanear apps con Play Protect**, instala y vuelve a activarlo.
 - En Samsung, revisa también **Auto Blocker**; en Android 16, **Protección avanzada**.
 - Alternativa: instalar por ADB con `verifier_verify_adb_installs=0` y restaurarlo después.
-- Si el APK 1.0.5 sigue bloqueado pese a estar limpio, se puede presentar una
+- Si el APK 1.0.6 sigue bloqueado pese a estar limpio, se puede presentar una
   apelación siguiendo la
   [guía oficial de Play Protect](https://developers.google.com/android/play-protect/warning-dev-guidance).
 
@@ -167,6 +167,18 @@ python tools/check_translations.py
 
 El script comprueba claves faltantes, placeholders, el selector de idioma y
 `locales_config.xml`; CI lo ejecuta en cada push/PR.
+
+## Novedades de la versión 1.0.6
+
+- **Menús de acciones en tablet:** corregido el despliegue de las hojas de
+  acciones de PC y apps. Material las envuelve en un `CoordinatorLayout`, así que
+  ahora se configuran con ancho y gravedad `BOTTOM|CENTER_HORIZONTAL` correctos
+  antes de mostrarlas.
+- **Selección de apps:** las tarjetas usan el mismo indicador que la edición TV:
+  relleno ámbar translúcido, borde de 3 dp y esquinas redondeadas. Al tocar o
+  mantener pulsada una app, la tarjeta queda resaltada mientras se abre el menú.
+- **Regresión:** nueva prueba de bottom sheet en tablet. Total **76 pruebas, 0 fallos**.
+- Versión `1.0.6` (versionCode `7`).
 
 ## Novedades de la versión 1.0.5
 
@@ -347,15 +359,15 @@ verificación ARM-only de los APKs en cada push/PR a `main`.
    .\gradlew.bat :app:clean
    .\gradlew.bat :app:assembleNonRoot_gameRelease -Plite
    ```
-   Salidas en `Release\`: `Artemis-1.0.5-arm64-v8a.apk`,
-   `Artemis-1.0.5-armeabi-v7a.apk`, `Artemis-1.0.5-universal.apk`;
-   para la lite, `Artemis-1.0.5-lite-*`. Los debug van a `Debug\`.
+   Salidas en `Release\`: `Artemis-1.0.6-arm64-v8a.apk`,
+   `Artemis-1.0.6-armeabi-v7a.apk`, `Artemis-1.0.6-universal.apk`;
+   para la lite, `Artemis-1.0.6-lite-*`. Los debug van a `Debug\`.
    No se generan x86/x86_64 ni alias duplicados.
 4. Verificar firma, versión y ABIs:
    ```powershell
-   apksigner verify --print-certs Release\Artemis-1.0.5-universal.apk
-   apksigner verify --print-certs Release\Artemis-1.0.5-lite-universal.apk
-   aapt2 dump badging Release\Artemis-1.0.5-universal.apk
+   apksigner verify --print-certs Release\Artemis-1.0.6-universal.apk
+   apksigner verify --print-certs Release\Artemis-1.0.6-lite-universal.apk
+   aapt2 dump badging Release\Artemis-1.0.6-universal.apk
    python tools\verify_release.py
    ```
    `verify_release.py` falla si aparece cualquier ABI distinta de
