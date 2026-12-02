@@ -1797,16 +1797,15 @@ Notas:
 
 - **Repositorio:** <https://github.com/leonidas10009/Artemis-2026>
 - **Rama principal:** `main`
-- **Estado:** rama `main` con release pública **1.0.6** disponible en
-  <https://github.com/leonidas10009/Artemis-2026/releases/tag/v1.0.6>.
-- **Tag de la release:** `v1.0.6` sobre el commit de las correcciones de tablet y
-  el selector de apps.
-- **Release anterior:** `v1.0.5` (se conserva).
-- **Release 1.0.6:** APKs firmados arm64, armv7 y universal ARM publicados como
-  assets, con sus hashes en el README y en el cuerpo de la release.
-- **Release 1.0.7:** APKs firmados arm64, armv7 y universal ARM generados en
-  `artemis_V2026\Release` (completa y lite). Pendiente de tag y publicación en
-  GitHub; los hashes ya están en el README y en 13.21.
+- **Estado:** rama `main` con release pública **1.0.7** disponible en
+  <https://github.com/leonidas10009/Artemis-2026/releases/tag/v1.0.7>.
+- **Tag de la release:** `v1.0.7` sobre el commit `b78eefd` (menús de tablet,
+  selectores y documentación de la versión).
+- **Release anterior:** `v1.0.6` (se conserva).
+- **Release 1.0.7:** APKs firmados arm64, armv7 y universal ARM, variante completa
+  y lite, publicados como assets junto con `SHA256SUMS.txt`, `LEEME_APK.txt` y
+  `BUILD-INFO.txt`. Los hashes están en el README, en 13.21 y en el cuerpo de la
+  release.
 - **Remoto:** `origin` → `https://github.com/leonidas10009/Artemis-2026.git`
 - **Package:** `com.leonidas10009.artemis2026` (release) y
   `com.leonidas10009.artemis2026.debug` (debug).
