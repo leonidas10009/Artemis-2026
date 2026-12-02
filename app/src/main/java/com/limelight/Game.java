@@ -207,6 +207,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private int modifierFlags = 0;
     private boolean grabbedInput = true;
     private boolean cursorVisible = false;
+    private int currentMouseMode = -1;
     private boolean isPanZoomMode = false;
     private boolean synthClickPending = false;
     private boolean pointerSwiping = false;
@@ -4164,7 +4165,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         String[] labels = new String[options.size()];
         for (int i = 0; i < options.size(); i++) {
-            labels[i] = options.get(i).label;
+            MouseModeOption option = options.get(i);
+            // Show which mode is active; otherwise every entry looks identical
+            // and the user cannot tell what the selector is changing.
+            labels[i] = option.index == currentMouseMode
+                    ? "\u2713 " + option.label
+                    : option.label;
         }
         final MouseModeOption[] optionArray = options.toArray(new MouseModeOption[0]);
 
@@ -4204,6 +4210,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void applyMouseMode(int mode) {
+        currentMouseMode = mode;
         switch (mode) {
             case 0: // Multi-touch
                 prefConfig.enableMultiTouchScreen = true;

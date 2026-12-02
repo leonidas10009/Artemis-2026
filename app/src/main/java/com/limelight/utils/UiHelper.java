@@ -21,6 +21,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.widget.AbsListView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -28,8 +29,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.card.MaterialCardView;
 import com.limelight.AppView;
 import com.limelight.Game;
 import com.limelight.LimeLog;
@@ -121,43 +126,108 @@ public class UiHelper {
     }
 
     /**
-     * Keeps action sheets readable on tablets without changing the phone layout.
+     * Installs the content of an action sheet and makes it usable on every
+     * screen size.
      *
-     * Call this after {@link BottomSheetDialog#setContentView(View)} and before
-     * {@link android.app.Dialog#show()}. At that point the material dialog has
-     * already created its internal bottom-sheet container, so the width and
-     * gravity can be applied before the first layout instead of relying on an
-     * OnShowListener that may run after the sheet has already been misplaced.
+     * <p>The content is placed inside a {@link NestedScrollView} so a long
+     * action list can be scrolled instead of being clipped when it is taller
+     * than the available height. On tablets the content is capped to a readable
+     * width and centred <b>inside</b> the sheet. The sheet itself is left with
+     * the layout params and behaviour that Material creates, which is what
+     * keeps the dialog anchored to the bottom; changing those params (as 1.0.6
+     * did) leaves the sheet at a zero-height position and the menu never
+     * appears on tablets.</p>
+     *
+     * <p>Call this instead of {@link BottomSheetDialog#setContentView(View)}.
+     * It must be called before {@link android.app.Dialog#show()}.</p>
      */
-    public static void configureBottomSheetForTablets(Activity activity, BottomSheetDialog dialog) {
-        if (!isTablet(activity)) {
+    public static void setActionSheetContent(Activity activity, BottomSheetDialog dialog, View content) {
+        NestedScrollView scrollView = new NestedScrollView(activity);
+        scrollView.setFillViewport(true);
+        scrollView.setClipToPadding(false);
+
+        scrollView.addView(content, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        dialog.setContentView(scrollView);
+        dialog.setOnShowListener(ignored -> {
+            View sheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (sheet == null) {
+                return;
+            }
+            BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(sheet);
+            behavior.setSkipCollapsed(true);
+            // Let Material finish its own show/layout pass first. Material caps
+            // a bottom sheet to 640 dp on large screens; sizing the content to
+            // 560 dp while leaving that 640 dp sheet behind it produced two
+            // nested panels and the uneven side bands seen on tablets. Size
+            // the sheet itself so its background, shadow and content share
+            // the same edges. This must happen after show(): changing the
+            // sheet params before its first measure is what broke 1.0.6.
+            sheet.post(() -> {
+                if (isTablet(activity)) {
+                    int preferredWidth = (int) activity.getResources().getDimension(R.dimen.artemis_sheet_max_width);
+                    int availableWidth = activity.getResources().getDisplayMetrics().widthPixels
+                            - (int) dpToPx(activity, 48);
+                    ViewGroup.LayoutParams params = sheet.getLayoutParams();
+                    params.width = Math.min(preferredWidth, availableWidth);
+                    if (params instanceof CoordinatorLayout.LayoutParams) {
+                        ((CoordinatorLayout.LayoutParams) params).gravity =
+                                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+                    }
+                    sheet.setLayoutParams(params);
+                }
+                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+            });
+        });
+    }
+
+    /**
+     * Marks one visible grid cell as activated. Touch-mode list selection does
+     * not draw the {@code listSelector} on all Android versions, so this state
+     * drives the amber card outline used by both the PC and app grids.
+     */
+    public static void setListItemActivated(AbsListView listView, View itemView) {
+        if (listView == null) {
             return;
         }
+        for (int i = 0; i < listView.getChildCount(); i++) {
+            View child = listView.getChildAt(i);
+            boolean selected = child == itemView;
+            child.setActivated(selected);
+            setCardSelected(child, selected);
+        }
+    }
 
-        View sheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
-        if (sheet == null) {
+    public static void clearListItemActivation(AbsListView listView) {
+        if (listView == null) {
             return;
         }
-
-        int maxWidth = (int) activity.getResources().getDimension(R.dimen.artemis_sheet_max_width);
-        int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
-        int margin = (int) dpToPx(activity, 48);
-        int width = Math.min(maxWidth, screenWidth - margin);
-
-        ViewGroup.LayoutParams params = sheet.getLayoutParams();
-        params.width = width;
-        if (params instanceof CoordinatorLayout.LayoutParams) {
-            // BottomSheetDialog wraps its content in a CoordinatorLayout, so
-            // this is the layout params type we get on tablets. Without the
-            // gravity the sheet keeps its default top/start position and
-            // appears misaligned instead of deploying from the bottom.
-            ((CoordinatorLayout.LayoutParams) params).gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        for (int i = 0; i < listView.getChildCount(); i++) {
+            View child = listView.getChildAt(i);
+            child.setActivated(false);
+            setCardSelected(child, false);
         }
-        else if (params instanceof FrameLayout.LayoutParams) {
-            ((FrameLayout.LayoutParams) params).gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+    }
+
+    /**
+     * Resets a recycled card to its normal stroke. Without this, a card that
+     * was highlighted before scrolling could reappear selected in another
+     * position.
+     */
+    public static void resetCardSelection(View view) {
+        view.setActivated(false);
+        setCardSelected(view, false);
+    }
+
+    private static void setCardSelected(View view, boolean selected) {
+        if (!(view instanceof MaterialCardView)) {
+            return;
         }
-        sheet.setLayoutParams(params);
-        sheet.requestLayout();
+        MaterialCardView card = (MaterialCardView) view;
+        card.setStrokeColor(ContextCompat.getColor(card.getContext(),
+                selected ? R.color.artemis_primary : R.color.artemis_border));
+        card.setStrokeWidth((int) dpToPx(card.getContext(), selected ? 3 : 1));
     }
 
     /**

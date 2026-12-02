@@ -1,5 +1,31 @@
 # Changelog
 
+## Artemis 2026 1.0.7 - 2026-12-02
+
+- **Tablet action sheets, deployment fixed again:** 1.0.6 changed the internal
+  `design_bottom_sheet` layout params before the first measure, leaving the sheet
+  at zero height. The header, status and actions never appeared. The sheet now
+  keeps Material's params during the first measure, expands after `show()` and
+  is wrapped in a scrollable container.
+- **Tablet side alignment:** Material's 640 dp sheet and the 560 dp content were
+  drawing two nested panels with 40 dp bands at each side. The sheet itself is
+  now capped to 560 dp after `show()`; background, shadow and content share the
+  same edges. Phone layout is unchanged.
+- **PC and app selectors unified:** the PC grid now has the same selection
+  indicator as the app grid; both use a 3 dp amber `MaterialCardView` stroke,
+  which is also visible in touch mode (where `listSelector` alone is not drawn).
+  The highlight is cleared on dismissal and when cards are recycled.
+- **Long action lists:** both action sheets are scrollable, so all actions remain
+  reachable on short/landscape screens and with large font sizes.
+- **In-game menu:** options are built before the dialog is shown and executed by
+  index instead of comparing translated labels. No more empty first frame or
+  duplicate-label misrouting.
+- **Mouse mode selector:** the active mode is marked with a check mark.
+- **D-pad/TV:** action rows are focusable.
+- Added the tablet side-alignment regression check. Test suite: **77 tests,
+  0 failures**. Lint: **0 errors**.
+- Version `1.0.7` (versionCode `8`).
+
 ## Artemis 2026 1.0.6 - 2026-12-02
 
 - **Tablet action sheets:** fixed the bottom sheets not deploying correctly on

@@ -5,12 +5,8 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
-import android.os.Looper;
 import android.text.TextUtils;
 import android.view.ContextThemeWrapper;
-import android.view.View;
-import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
@@ -112,15 +108,20 @@ public class GameMenu implements Game.GameMenuCallbacks {
         AlertDialog.Builder builder = new AlertDialog.Builder(themedContext);
         builder.setTitle(title);
 
-        final ArrayAdapter<String> actions = new ArrayAdapter<>(themedContext, android.R.layout.simple_list_item_1);
+        // Build the labels before showing the dialog. The previous implementation
+        // showed an empty adapter and filled it from an OnGlobalLayoutListener,
+        // which could flash an empty menu and made the action lookup depend on
+        // unique, translated labels.
+        String[] labels = new String[options.length];
+        for (int i = 0; i < options.length; i++) {
+            labels[i] = options[i].label;
+        }
+        ArrayAdapter<String> actions = new ArrayAdapter<>(themedContext,
+                android.R.layout.simple_list_item_1, labels);
 
         builder.setAdapter(actions, (dialog, which) -> {
-            String label = actions.getItem(which);
-            for (MenuOption option : options) {
-                if (label != null && label.equals(option.label)) {
-                    run(option);
-                    break;
-                }
+            if (which >= 0 && which < options.length) {
+                run(options[which]);
             }
         });
 
@@ -130,26 +131,6 @@ public class GameMenu implements Game.GameMenuCallbacks {
             currentDialog.dismiss();
         }
         currentDialog = builder.show();
-
-        Window window = currentDialog.getWindow();
-
-        if (window != null) {
-            View decorView = window.getDecorView();
-            decorView.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                @Override
-                public void onGlobalLayout() {
-
-                    decorView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-
-                    new Handler(Looper.getMainLooper()).post(() -> {
-                        for (MenuOption option : options) {
-                            actions.add(option.label);
-                        }
-                        actions.notifyDataSetChanged();
-                    });
-                }
-            });
-        }
     }
 
     private void showSpecialKeysMenu() {

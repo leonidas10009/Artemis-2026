@@ -89,6 +89,7 @@ import javax.microedition.khronos.opengles.GL10;
 public class PcView extends AppCompatActivity implements AdapterFragmentCallbacks {
     private View noPcFoundLayout;
     private PcGridAdapter pcGridAdapter;
+    private AbsListView pcListView;
     private ShortcutHelper shortcutHelper;
     private ComputerManagerService.ComputerManagerBinder managerBinder;
     private boolean freezeUpdates, runningPolling, inForeground, completeOnCreateCalled;
@@ -984,9 +985,16 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         addSheetAction(container, dialog, computer, VIEW_DETAILS_ID, R.string.pcview_menu_details);
         addSheetAction(container, dialog, computer, DELETE_ID, R.string.pcview_menu_delete_pc);
 
-        dialog.setContentView(container);
-        UiHelper.configureBottomSheetForTablets(this, dialog);
-        dialog.setOnDismissListener(d -> startComputerUpdates());
+        UiHelper.setActionSheetContent(this, dialog, container);
+        dialog.setOnDismissListener(d -> {
+            // Keep the PC card highlighted while the sheet is open, but do not
+            // leave a stuck selection behind when it is dismissed.
+            if (pcListView != null) {
+                pcListView.clearChoices();
+                UiHelper.clearListItemActivation(pcListView);
+            }
+            startComputerUpdates();
+        });
         dialog.show();
     }
 
@@ -1001,6 +1009,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinHeight((int) (48 * density));
         row.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
+        // Make every action reachable with a D-pad/remote as well as by touch.
+        row.setFocusable(true);
 
         TypedValue outValue = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
@@ -1082,6 +1092,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinHeight((int) (48 * density));
         row.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
+        row.setFocusable(true);
 
         TypedValue outValue = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
@@ -1225,6 +1236,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
     @Override
     public void receiveAbsListView(AbsListView listView) {
+        pcListView = listView;
         listView.setAdapter(pcGridAdapter);
         listView.setOnItemClickListener(new OnItemClickListener() {
             @Override
@@ -1236,7 +1248,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 }
                 if (computer.details.state == ComputerDetails.State.UNKNOWN ||
                     computer.details.state == ComputerDetails.State.OFFLINE) {
-                    // Show the actions sheet if a PC is offline or refreshing
+                    // Match the app grid: keep the tapped card selected while
+                    // its action sheet is open.
+                    ((AbsListView) arg0).setSelection(pos);
+                    UiHelper.setListItemActivated((AbsListView) arg0, arg1);
                     showPcActions(computer);
                 } else if (computer.details.pairState != PairState.PAIRED) {
                     // Pair an unpaired machine by default
@@ -1251,6 +1266,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             if (computer == null) {
                 return true;
             }
+            ((AbsListView) parent).setSelection(position);
+            UiHelper.setListItemActivated((AbsListView) parent, view);
             showPcActions(computer);
             return true;
         });

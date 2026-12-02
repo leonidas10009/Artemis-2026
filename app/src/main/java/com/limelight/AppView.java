@@ -66,6 +66,7 @@ import org.xmlpull.v1.XmlPullParserException;
 
 public class AppView extends AppCompatActivity implements AdapterFragmentCallbacks {
     private AppGridAdapter appGridAdapter;
+    private AbsListView appListView;
     private String uuidString;
     private ShortcutHelper shortcutHelper;
 
@@ -526,6 +527,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     }
 
     private void showAppActions(final AppObject app, View targetView) {
+        UiHelper.setListItemActivated(appListView, targetView);
         Bitmap shortcutBitmap = null;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && targetView != null) {
             ImageView appImageView = targetView.findViewById(R.id.grid_image);
@@ -609,8 +611,15 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         addSheetAction(container, dialog, app, shortcutBitmap, EXPORT_LAUNCHER_FILE_ID,
                 R.string.applist_menu_export_launcher);
 
-        dialog.setContentView(container);
-        UiHelper.configureBottomSheetForTablets(this, dialog);
+        UiHelper.setActionSheetContent(this, dialog, container);
+        dialog.setOnDismissListener(d -> {
+            // The tapped card is selected explicitly, so clear it when the
+            // sheet closes instead of leaving a permanent focus outline.
+            if (appListView != null) {
+                appListView.clearChoices();
+                UiHelper.clearListItemActivation(appListView);
+            }
+        });
         dialog.show();
     }
 
@@ -625,6 +634,8 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinHeight((int) (48 * density));
         row.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
+        // Make every action reachable with a D-pad/remote as well as by touch.
+        row.setFocusable(true);
 
         TypedValue outValue = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
@@ -865,6 +876,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
     @Override
     public void receiveAbsListView(AbsListView listView) {
+        appListView = listView;
         listView.setAdapter(appGridAdapter);
         updateEmptyState();
         listView.setOnItemClickListener(new OnItemClickListener() {
