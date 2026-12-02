@@ -1799,8 +1799,8 @@ Notas:
 - **Rama principal:** `main`
 - **Estado:** rama `main` con release pública **1.0.7** disponible en
   <https://github.com/leonidas10009/Artemis-2026/releases/tag/v1.0.7>.
-- **Tag de la release:** `v1.0.7` sobre el commit `b78eefd` (menús de tablet,
-  selectores y documentación de la versión).
+- **Tag de la release:** `v1.0.7` (código de release `b78eefd`; la etiqueta
+  incluye la documentación final de la versión).
 - **Release anterior:** `v1.0.6` (se conserva).
 - **Release 1.0.7:** APKs firmados arm64, armv7 y universal ARM, variante completa
   y lite, publicados como assets junto con `SHA256SUMS.txt`, `LEEME_APK.txt` y
