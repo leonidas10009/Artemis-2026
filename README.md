@@ -80,7 +80,8 @@ Cada compilación genera **APKs por ABI ARM + universal ARM** en la misma pasada
 | `Artemis-1.0.7-lite-armeabi-v7a.apk` | `4AD78E039158A72049DC2F48B9A6E6893DDD6B9417733D046321AACBCB1DC260` |
 | `Artemis-1.0.7-lite-universal.apk` | `FF9081449F1485EE23AD6D0413A89C0863331165081C69E691CF56B47A94D937` |
 
-`Release/SHA256SUMS.txt` contiene los hashes de los 6 APKs publicables.
+`Release/SHA256SUMS.txt` contiene los 12 APKs de la carpeta (1.0.6 y 1.0.7);
+los 6 de 1.0.7 son los publicables en esta release.
 Los APKs de depuración viven en `Debug/`, fuera de `Release`, y no se publican.
 
 El script `tools/verify_release.py` comprueba que los APKs de `Release` son
@@ -416,7 +417,10 @@ apksigner verify --print-certs app\build\outputs\apk\nonRoot_game\release\app-no
 .\gradlew.bat :app:testNonRoot_gameDebugUnitTest --no-daemon
 ```
 
-Estado actual: la compilación de tests pasa, pero el worker de tests de Gradle falla al arrancar en este entorno Windows (`ClassNotFoundException: Files`). La app se valida con build de release/debug y pruebas manuales en emulador; queda pendiente estabilizar la tarea de tests.
+Estado actual: **77 tests, 0 fallos** y lint **0 errores** (341 warnings).
+La suite cubre perfiles, fusión de ejes, preferencias, proveedor de pósters,
+navegación, arranque y la hoja de acciones en tablet. También se validó en
+emuladores de móvil y tablet y con build de release firmado.
 
 ## Seguridad
 
