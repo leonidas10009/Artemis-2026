@@ -7,6 +7,9 @@
 > **ABIs soportadas:** solo ARM (`arm64-v8a`, `armeabi-v7a`). El APK universal
 > contiene únicamente esas dos; x86/x86_64 no se compilan ni se publican.
 >
+> **Alcance de esta edición:** **móvil y tablet Android**. La edición de Android TV
+> es un proyecto independiente y no se modifica desde este documento.
+>
 > Este documento sustituye notas sueltas: aquí queda el estado actual, la arquitectura,
 > las decisiones de la fusión, los comandos de compilación, el diagnóstico de mandos y
 > el procedimiento para futuras actualizaciones.
@@ -43,6 +46,7 @@
 | Elemento | Valor |
 |---|---|
 | Producto | Artemis (cliente Android de Apollo/Sunshine) |
+| Plataforma | **Móvil y tablet Android** (no es la edición TV) |
 | Versión Artemis actual | **1.0.7** |
 | versionCode | **8** |
 | Base Artemis | **20.2.7** |
@@ -1981,7 +1985,7 @@ Notas:
 - **Menú en juego:** las opciones se construyen antes de `show()` y se ejecutan
   por índice; se elimina el adaptador vacío y la comparación por etiqueta.
 - **Selector de modo de ratón:** marca el modo activo con `✓`.
-- **D-pad/TV:** las filas de las hojas son enfocables.
+- **D-pad/mando:** las filas de las hojas son enfocables también en tablet.
 
 ### Pruebas
 
@@ -2002,8 +2006,8 @@ Notas:
 :app:assembleNonRoot_gameDebug (completa) -> BUILD SUCCESSFUL
 ```
 
-**Pendiente:** probar en dispositivos físicos y TV, y el menú en juego con un
-stream real. El informe detallado con capturas está en
+**Pendiente:** probar en dispositivos físicos de móvil/tablet y el menú en juego
+con un stream real. El informe detallado con capturas está en
 `artemis_V2026\REVISION_MENUS_2026-12-02.md`.
 
 - **Version:** `1.0.7` (versionCode `8`).

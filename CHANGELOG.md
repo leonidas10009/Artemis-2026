@@ -1,5 +1,8 @@
 # Changelog
 
+> **Alcance:** Artemis 2026 es la edición para **móvil y tablet**. Las entradas
+> históricas pueden mencionar Android TV; la edición TV es un proyecto separado.
+
 ## Artemis 2026 1.0.7 - 2026-12-02
 
 - **Tablet action sheets, deployment fixed again:** 1.0.6 changed the internal
@@ -21,7 +24,7 @@
   index instead of comparing translated labels. No more empty first frame or
   duplicate-label misrouting.
 - **Mouse mode selector:** the active mode is marked with a check mark.
-- **D-pad/TV:** action rows are focusable.
+- **D-pad/mando:** action rows are focusable on tablets.
 - Added the tablet side-alignment regression check. Test suite: **77 tests,
   0 failures**. Lint: **0 errors**.
 - Version `1.0.7` (versionCode `8`).

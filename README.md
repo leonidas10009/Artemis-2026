@@ -2,10 +2,10 @@
 
 [![Release](https://img.shields.io/github/v/release/leonidas10009/Artemis-2026?label=release)](https://github.com/leonidas10009/Artemis-2026/releases)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE.txt)
-[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Android%20TV-green)](https://github.com/leonidas10009/Artemis-2026/releases)
+[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20m%C3%B3vil%20y%20tablet-green)](https://github.com/leonidas10009/Artemis-2026/releases)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/leonidas10009)
 
-Cliente Android de streaming para **Apollo/Sunshine**, basado en **Artemis (Moonlight Noir)** y **Moonlight**.
+Cliente Android de streaming para **móvil y tablet**, basado en **Artemis (Moonlight Noir)** y **Moonlight**, para hosts **Apollo/Sunshine**.
 
 > **Versión:** `1.0.7` (versionCode `8`)
 > **Paquete release:** `com.leonidas10009.artemis2026`  
@@ -21,7 +21,7 @@ Cliente Android de streaming para **Apollo/Sunshine**, basado en **Artemis (Moon
 
 Si Artemis 2026 te resulta útil, puedes [invitarme a un café](https://buymeacoffee.com/leonidas10009). Tu apoyo ayuda a mantener el desarrollo y las releases.
 
-**Documentación:** [Apollo 2026 docs](https://leonidas10009.github.io/apollo-2026-docs/) · [Guía de Android TV](https://leonidas10009.github.io/apollo-2026-docs/es/android-tv/)
+**Documentación:** [Apollo 2026 docs](https://leonidas10009.github.io/apollo-2026-docs/)
 
 **Edición TV:** [Artemis TV](https://github.com/leonidas10009/artemis_android_tv) es la compilación para Android TV, con interfaz D-pad y el arreglo de pantalla negra HEVC en Amlogic. [Guía del arreglo](https://leonidas10009.github.io/apollo-2026-docs/es/moonlight-amlogic-pantalla-negra/).
 
@@ -51,9 +51,9 @@ Cada compilación genera **APKs por ABI ARM + universal ARM** en la misma pasada
 
 | APK completo (3D) | Uso recomendado |
 |---|---|
-| `Artemis-1.0.7-universal.apk` | **ARM completa**: arm64-v8a + armeabi-v7a (recomendado) |
-| `Artemis-1.0.7-arm64-v8a.apk` | Móviles/tablets/TV ARM de 64 bits |
-| `Artemis-1.0.7-armeabi-v7a.apk` | Móviles/tablets/TV ARM de 32 bits |
+| `Artemis-1.0.7-universal.apk` | **ARM completa para móvil/tablet**: arm64-v8a + armeabi-v7a (recomendado) |
+| `Artemis-1.0.7-arm64-v8a.apk` | Móviles/tablets ARM de 64 bits |
+| `Artemis-1.0.7-armeabi-v7a.apk` | Móviles/tablets ARM de 32 bits |
 
 | APK lite (`-Plite`) | Uso recomendado |
 |---|---|
@@ -66,7 +66,8 @@ Cada compilación genera **APKs por ABI ARM + universal ARM** en la misma pasada
 > El universal incluye **solo arm64-v8a y armeabi-v7a**.
 >
 > **Sin x86/x86_64:** Artemis 2026 se publica únicamente para Android ARM
-> (móviles, tablets y TV). No se generan APKs para emuladores x86 ni Chromebooks.
+> en **móvil y tablet**. No se generan APKs para emuladores x86 ni Chromebooks.
+> Esta distribución no es la edición para Android TV.
 
 ### SHA-256
 
@@ -89,9 +90,11 @@ Los APKs de depuración viven en `Debug/`, fuera de `Release`, y no se publican.
 El script `tools/verify_release.py` comprueba que los APKs de `Release` son
 ARM-only y regenera `Release/SHA256SUMS.txt`.
 
-### Android TV
+### Plataforma
 
-El APK incluye la actividad **LEANBACK_LAUNCHER**, banner de TV y no exige pantalla táctil. Funciona en Android TV/Google TV con mando o gamepad; usa `arm64-v8a`, `armeabi-v7a` o el **universal ARM** según el dispositivo.
+Esta edición está pensada para **móvil y tablet Android**. No es la edición de
+Android TV. En móvil y tablet se puede usar el táctil, un mando Bluetooth/USB o
+un teclado; los APKs son `arm64-v8a`, `armeabi-v7a` o el **universal ARM**.
 
 En cajas Amlogic (Xiaomi Mi Box, Onn 4K, Chromecast con Google TV), si HEVC muestra pantalla negra o unos 1 fps, usa **Artemis TV** o el modo H.264. Guía: [pantalla negra HEVC en Amlogic](https://leonidas10009.github.io/apollo-2026-docs/es/moonlight-amlogic-pantalla-negra/).
 
@@ -169,6 +172,10 @@ python tools/check_translations.py
 El script comprueba claves faltantes, placeholders, el selector de idioma y
 `locales_config.xml`; CI lo ejecuta en cada push/PR.
 
+> **Alcance:** Artemis 2026 es la edición para **móvil y tablet**. Las notas de
+> versiones anteriores pueden mencionar Android TV por herencia del proyecto;
+> la edición TV se mantiene como proyecto independiente.
+
 ## Novedades de la versión 1.0.7
 
 - **Hojas de acciones en tablet:** corregido el fallo de 1.0.6 que dejaba la hoja
@@ -182,7 +189,7 @@ El script comprueba claves faltantes, placeholders, el selector de idioma y
 - **Menú en juego:** opciones construidas antes de mostrar el diálogo y
   ejecutadas por índice, sin depender de etiquetas traducidas.
 - **Modo de ratón:** el modo activo aparece marcado con `✓`.
-- **D-pad/TV:** las filas de las hojas son enfocables.
+- **D-pad/mando:** las filas de las hojas son enfocables también en tablet con mando.
 - **Regresión:** **77 pruebas, 0 fallos**; lint **0 errores**.
 - Versión `1.0.7` (versionCode `8`).
 
