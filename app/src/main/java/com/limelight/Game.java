@@ -3712,6 +3712,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                // Announce attached controllers as soon as the control stream
+                // is ready. Waiting for the first button press leaves the
+                // virtual pads absent while emulation frontends enumerate
+                // their controllers.
+                if (controllerHandler != null) {
+                    controllerHandler.sendInitialControllerArrivals();
+                }
+
                 if (spinner != null) {
                     spinner.dismiss();
                     spinner = null;
