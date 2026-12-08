@@ -7,7 +7,7 @@
 
 Cliente Android de streaming para **Apollo/Sunshine**, basado en **Artemis (Moonlight Noir)** y **Moonlight**.
 
-> **Versión:** `1.0.7` (versionCode `8`)
+> **Versión:** `1.0.8` (versionCode `9`)
 > **Paquete release:** `com.leonidas10009.artemis2026`  
 > **Paquete debug:** `com.leonidas10009.artemis2026.debug`  
 > **Base:** Artemis `20.2.7` + Moonlight `v12.2` (`b48494c`)  

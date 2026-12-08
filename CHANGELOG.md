@@ -3,6 +3,16 @@
 > **Alcance:** Artemis 2026 es la edición para **móvil y tablet**. Las entradas
 > históricas pueden mencionar Android TV; la edición TV es un proyecto separado.
 
+## Artemis 2026 1.0.8 - 2026-12-08
+
+- **Anuncio del mando al conectar el stream:** el cliente envía ahora la
+  llegada de todos los mandos conectados en `connectionStarted()` y al
+  reconectar, en lugar de esperar al primer botón/joystick. RetroBat /
+  EmulationStation y otros frontends detectan el mando virtual desde el
+  arranque.
+- Los mandos del driver USB se anuncian en `deviceAdded()`.
+- Version `1.0.8` (versionCode `9`).
+
 ## Artemis 2026 1.0.7 - 2026-12-02
 
 - **Tablet action sheets, deployment fixed again:** 1.0.6 changed the internal
