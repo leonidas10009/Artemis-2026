@@ -1,9 +1,9 @@
 # MEMORIA ARTEMIS 2026
 
 > Documento permanente de trabajo para el cliente **Artemis** de Apollo 2026.
-> Última actualización: **2026-12-02**.
+> Última actualización: **2026-12-08**.
 > Ruta del cliente: `E:\ProyectoProgramacion\apolo_V2026\artemis_V2026\Artemis\moonlight-android-moonlight-noir`
-> Versión desplegada: **Artemis 2026 1.0.7 (versionCode 8)**, base **Artemis 20.2.7 / Moonlight v12.2**.
+> Versión desplegada: **Artemis 2026 1.0.8 (versionCode 9)**, base **Artemis 20.2.7 / Moonlight v12.2**.
 > **ABIs soportadas:** solo ARM (`arm64-v8a`, `armeabi-v7a`). El APK universal
 > contiene únicamente esas dos; x86/x86_64 no se compilan ni se publican.
 >
@@ -18,7 +18,7 @@
 
 ## 0. Resumen ejecutivo
 
-- **Estado:** actualización completada y compilada correctamente.
+- **Estado:** actualización completada y compilada correctamente. **1.0.8** anuncia todos los mandos al conectar o reconectar el stream y anuncia los mandos USB en `deviceAdded()`, para que Apollo cree el pad virtual desde el arranque.
 - **Base Artemis:** commit `c5cf27f4dc822db0e863c4691e7a70c74bea977a` (2026-09-09), versión 20.2.6 (57).
 - **Base Moonlight:** tag **v12.2**, commit `b48494cb96bff23d8886c4775cc4f39a1075495d` (2026-09-12).
 - **Punto de bifurcación:** `27ded2add8c36b3130115e8a3fd1f89967bc0114` (2024-11-15).
@@ -47,8 +47,8 @@
 |---|---|
 | Producto | Artemis (cliente Android de Apollo/Sunshine) |
 | Plataforma | **Móvil y tablet Android** (no es la edición TV) |
-| Versión Artemis actual | **1.0.7** |
-| versionCode | **8** |
+| Versión Artemis actual | **1.0.8** |
+| versionCode | **9** |
 | Base Artemis | **20.2.7** |
 | Base Moonlight | **v12.2** (`b48494c`) |
 | Paquete release | `com.leonidas10009.artemis2026` |
@@ -679,7 +679,7 @@ Al terminar, los APK se copian automáticamente a
 ### 6.4 APKs
 
 > **Nota:** las tablas de 6.4 y 6.5 son históricas (compilaciones 1.0.0/1.0.2).
-> Los artefactos vigentes son los de **1.0.7** documentados en **13.21**.
+> Los artefactos vigentes son los de **1.0.8** documentados en **13.22**.
 
 Ruta base:
 
@@ -714,7 +714,7 @@ Debug (firmado con clave debug de Android):
 > correspondiente a la compilación **1.0.0** del **2026-11-20**, con package
 > `com.leonidas10009.artemis2026`, APKs firmados, Fase 1 de interfaz, UI-05,
 > UI-07, optimización tablet, icono Artemis 2026 y energía remota (Fase 3B).
-> La exportación actual (1.0.7 ARM-only) copia las dos ABI ARM y el universal
+> La exportación actual (1.0.8 ARM-only) copia las dos ABI ARM y el universal
 > ARM; las filas x86/x86_64 de estas tablas son históricas de 1.0.0.
 
 ### 6.5 Salida automática a `artemis_V2026\Release`
@@ -1801,15 +1801,14 @@ Notas:
 
 - **Repositorio:** <https://github.com/leonidas10009/Artemis-2026>
 - **Rama principal:** `main`
-- **Estado:** rama `main` con release pública **1.0.7** disponible en
-  <https://github.com/leonidas10009/Artemis-2026/releases/tag/v1.0.7>.
-- **Tag de la release:** `v1.0.7` (código de release `b78eefd`; la etiqueta
+- **Estado:** rama `main` con release pública **1.0.8** disponible en
+  <https://github.com/leonidas10009/Artemis-2026/releases/tag/v1.0.8>.
+- **Tag de la release:** `v1.0.8` (código de release `9cd981a`; la etiqueta
   incluye la documentación final de la versión).
-- **Release anterior:** `v1.0.6` (se conserva).
-- **Release 1.0.7:** APKs firmados arm64, armv7 y universal ARM, variante completa
-  y lite, publicados como assets junto con `SHA256SUMS.txt`, `LEEME_APK.txt` y
-  `BUILD-INFO.txt`. Los hashes están en el README, en 13.21 y en el cuerpo de la
-  release.
+- **Release anterior:** `v1.0.7` (se conserva).
+- **Release 1.0.8:** APKs firmados arm64, armv7 y universal ARM, variante completa
+  y lite, publicados como assets junto con `SHA256SUMS-1.0.8.txt`, `LEEME_1.0.8.txt`
+  y `BUILD-INFO.txt`. Los hashes están en 13.22 y en el cuerpo de la release.
 - **Remoto:** `origin` → `https://github.com/leonidas10009/Artemis-2026.git`
 - **Package:** `com.leonidas10009.artemis2026` (release) y
   `com.leonidas10009.artemis2026.debug` (debug).
@@ -2025,3 +2024,25 @@ con un stream real. El informe detallado con capturas está en
     `99CD69500352221610ACE6085C74D267E7ACBC1C5CF10D2394BCCC199495CE96`
   - `Artemis-1.0.7-lite-armeabi-v7a.apk` — 7.362.411 B —
     `4AD78E039158A72049DC2F48B9A6E6893DDD6B9417733D046321AACBCB1DC260`
+
+## 13.22 Anuncio de mandos al conectar el stream (2026-12-08, 1.0.8)
+
+- **Cambio:** el cliente envía la llegada de todos los mandos conectados al
+  establecer el stream y al reconectar, en lugar de esperar al primer
+  botón/joystick. Los mandos detectados por el driver USB se anuncian en
+  `deviceAdded()`. Esto permite que Apollo cree el pad virtual desde el arranque
+  y que RetroBat/EmulationStation lo detecten sin pulsar nada.
+- **Versión:** `1.0.8` (versionCode `9`), tag `v1.0.8`.
+- **Assets 1.0.8** (en `artemis_V2026\Release`, firmados):
+  - `Artemis-1.0.8-universal.apk` — 50.634.752 B —
+    `EA2778D0297ACBA48CF772D34DE7087E9C8835AC337536C91117B75261BCDCE9`
+  - `Artemis-1.0.8-arm64-v8a.apk` — 38.580.053 B —
+    `672522BC13C38CE436BAA3D69AC12C0F7AC2392371FF205B63953DDD77E0C36A`
+  - `Artemis-1.0.8-armeabi-v7a.apk` — 35.782.245 B —
+    `289069DB280FA83564697E4F8290C8E1668C1A22943ABACA87D388E54FDF0589`
+  - `Artemis-1.0.8-lite-universal.apk` — 9.683.662 B —
+    `461040C9DA5B09A6566E5AB1804AD97B37D72FFF91ACC8C1FB6EC9F4DCF4E846`
+  - `Artemis-1.0.8-lite-arm64-v8a.apk` — 8.086.693 B —
+    `D062034B1A4281AA7AA2B7DCE243567EB59A4BDE9BC0A5B9B9C28C99E2C077D9`
+  - `Artemis-1.0.8-lite-armeabi-v7a.apk` — 7.362.538 B —
+    `72505DE975E1F9678A7AE0FECEED23248F543803891FD6C46BEB01E204A2E922`
