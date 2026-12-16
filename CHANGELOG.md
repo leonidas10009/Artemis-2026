@@ -3,6 +3,17 @@
 > **Alcance:** Artemis 2026 es la edición para **móvil y tablet**. Las entradas
 > históricas pueden mencionar Android TV; la edición TV es un proyecto separado.
 
+## Artemis 2026 1.0.9 - 2026-12-16
+
+- Recarga las imágenes de las tarjetas al volver de una sesión y al recuperar
+  la conexión con el host. Las tarjetas almacenadas siguen disponibles sin conexión.
+- Corrige la cancelación de cargas de imágenes y protege la caché frente a
+  descargas interrumpidas.
+- Agrupa las actualizaciones de la cuadrícula por ID y libera los ejecutores
+  al cerrar la vista.
+- Añade tres pruebas de regresión de caché. Suite nonRoot: 80 pruebas sin fallos
+  con y sin 3D.
+- Version `1.0.9` (versionCode `10`).
 ## Artemis 2026 1.0.8 - 2026-12-08
 
 - **Anuncio del mando al conectar el stream:** el cliente envía ahora la

@@ -1,9 +1,9 @@
 # MEMORIA ARTEMIS 2026
 
 > Documento permanente de trabajo para el cliente **Artemis** de Apollo 2026.
-> Última actualización: **2026-12-08**.
+> Última actualización: **2026-12-16**.
 > Ruta del cliente: `E:\ProyectoProgramacion\apolo_V2026\artemis_V2026\Artemis\moonlight-android-moonlight-noir`
-> Versión desplegada: **Artemis 2026 1.0.8 (versionCode 9)**, base **Artemis 20.2.7 / Moonlight v12.2**.
+> Versión: **Artemis 2026 1.0.9 (versionCode 10)**, base **Artemis 20.2.7 / Moonlight v12.2**.
 > **ABIs soportadas:** solo ARM (`arm64-v8a`, `armeabi-v7a`). El APK universal
 > contiene únicamente esas dos; x86/x86_64 no se compilan ni se publican.
 >
@@ -16,9 +16,28 @@
 
 ---
 
+## Actualización 1.0.9
+
+### APK firmados
+
+- `Artemis-1.0.9-arm64-v8a.apk` — 38581420 B — SHA-256 `F5AEC7F5FE3D5958018069F2310340A0C9D681180BB11469F77AEC281E4410E4`
+- `Artemis-1.0.9-armeabi-v7a.apk` — 35783584 B — SHA-256 `B06CD2CEC9F1C4D80E8D530000C0B8F914DFAB98528FD3C1C58806C241684B5F`
+- `Artemis-1.0.9-lite-arm64-v8a.apk` — 8087460 B — SHA-256 `837E276DAA9035E1BF97E5D3AC345F9AC669C8CAB82E42584AE35CA24A960939`
+- `Artemis-1.0.9-lite-armeabi-v7a.apk` — 7363305 B — SHA-256 `E0A7064865320A7661D300E7E43C48665D22B855129B9A6B0A619AE038F4B2D1`
+- `Artemis-1.0.9-lite-universal.apk` — 9684431 B — SHA-256 `CFA546D7FC0B271033ECBA0F0128E20BABF43973786DD44473C089992BD9939D`
+- `Artemis-1.0.9-universal.apk` — 50636104 B — SHA-256 `AD0C777011A55FC5A2CD8CEBD976EDED6998F1669C214A7A9422E08DCE6C670B`
+
+### Cambios
+
+Se corrige la recarga de carátulas al regresar de una sesión y al reconectar
+el host. La cuadrícula conserva las tarjetas en caché sin conexión. Las
+descargas usan archivos temporales y las tareas descartadas se cancelan.
+Las altas y bajas se agrupan por ID. Los ejecutores se liberan al cerrar la
+vista. Las suites nonRoot con y sin 3D pasan con 80 pruebas. Ver
+`REVISION_ESTRUCTURAL_2026-12-16.md` para los hallazgos y límites de validación.
 ## 0. Resumen ejecutivo
 
-- **Estado:** actualización completada y compilada correctamente. **1.0.8** anuncia todos los mandos al conectar o reconectar el stream y anuncia los mandos USB en `deviceAdded()`, para que Apollo cree el pad virtual desde el arranque.
+- **Estado:** 1.0.9 corrige la recarga de carátulas. La versión anterior, **1.0.8**, anuncia todos los mandos al conectar o reconectar el stream y anuncia los mandos USB en `deviceAdded()`, para que Apollo cree el pad virtual desde el arranque.
 - **Base Artemis:** commit `c5cf27f4dc822db0e863c4691e7a70c74bea977a` (2026-09-09), versión 20.2.6 (57).
 - **Base Moonlight:** tag **v12.2**, commit `b48494cb96bff23d8886c4775cc4f39a1075495d` (2026-09-12).
 - **Punto de bifurcación:** `27ded2add8c36b3130115e8a3fd1f89967bc0114` (2024-11-15).
@@ -47,7 +66,7 @@
 |---|---|
 | Producto | Artemis (cliente Android de Apollo/Sunshine) |
 | Plataforma | **Móvil y tablet Android** (no es la edición TV) |
-| Versión Artemis actual | **1.0.8** |
+| Versión Artemis actual | **1.0.9** |
 | versionCode | **9** |
 | Base Artemis | **20.2.7** |
 | Base Moonlight | **v12.2** (`b48494c`) |

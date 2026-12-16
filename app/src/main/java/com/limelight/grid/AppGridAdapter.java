@@ -92,7 +92,7 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
 
         if (loader != null) {
             // Cancel operations on the old loader
-            cancelQueuedOperations();
+            loader.close();
         }
 
         this.loader = new CachedAppAssetLoader(computer, scalingDivisor,
@@ -113,6 +113,12 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         loader.freeCacheMemory();
     }
 
+    public void close() {
+        if (loader != null) {
+            loader.close();
+        }
+    }
+
     private static void sortList(List<AppView.AppObject> list) {
         Collections.sort(list, new Comparator<AppView.AppObject>() {
             @Override
@@ -127,6 +133,18 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
                 }
             }
         });
+    }
+
+    public void applyAppChanges(List<AppView.AppObject> additions, Set<Integer> removals) {
+        if (!removals.isEmpty()) {
+            allApps.removeIf(app -> removals.contains(app.app.getAppId()));
+        }
+        for (AppView.AppObject app : additions) {
+            app.isHidden = hiddenAppIds.contains(app.app.getAppId());
+            allApps.add(app);
+            loader.queueCacheLoad(app.app);
+        }
+        rebuildItemList();
     }
 
     public void addApp(AppView.AppObject app) {
